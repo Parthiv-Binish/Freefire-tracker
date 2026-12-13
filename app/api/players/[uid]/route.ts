@@ -60,7 +60,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     const provider = process.env.FF_PROVIDER || "gameskinbo";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown> | null;
-    let cs: Record<string, unknown> | null = null;\n    let warning: string | undefined;
+    let cs: Record<string, unknown> | null = null;
+    let warning: string | undefined;
 
     if (provider === "gameskinbo") {
       const key = process.env.GAMESKINBO_API_KEY;
