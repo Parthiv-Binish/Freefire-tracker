@@ -74,6 +74,8 @@ Never commit `.env.local`, database URLs or API keys.
 - [Architecture](docs/ARCHITECTURE.md)
 - [API provider research](docs/DATA-SOURCES.md)
 - [Database design](docs/DATABASE.md)
+- [Neon setup](docs/NEON-SETUP.md)
+- [Vercel deployment](docs/DEPLOYMENT.md)
 - [Product roadmap](docs/ROADMAP.md)
 - [Security and compliance](docs/SECURITY.md)
 
