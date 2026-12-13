@@ -32,7 +32,7 @@ function fmt(value: unknown): string {
   if (n !== undefined) return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   return typeof value === "string" ? value : "—";
 }
-function pct(value: number | undefined): string {
+function dateFmt(value: unknown): string {\n  const timestamp = num(value);\n  if (timestamp !== undefined) return new Date(timestamp > 1000000000000 ? timestamp : timestamp * 1000).toLocaleDateString("en-IN");\n  return typeof value === "string" ? value : "—";\n}\nfunction pct(value: number | undefined): string {
   return value === undefined ? "—" : value.toFixed(1) + "%";
 }
 function brRankName(points: number | undefined): string | undefined {
@@ -103,13 +103,13 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
 
   const profile = data?.profile;
   const basic = bag(pick(profile, "basicinfo", "basicInfo")) ?? profile;
-  const clan = bag(pick(profile, "clanbasicinfo", "clanBasicInfo"));
+  const clan = bag(pick(profile, "clanbasicinfo", "clanBasicInfo"));\n  const pet = bag(pick(profile, "petInfo", "petinfo"));\n  const credit = bag(pick(profile, "creditScoreInfo", "creditScoreinfo"));\n  const guildLeader = bag(pick(profile, "clanLeaderInfo", "guildOwnerInfo"));
   const profileInfo = bag(pick(profile, "profileInfo", "profileinfo"));
   const avatarId = pick(basic, "headPic", "headpic", "avatarId", "avatarid") ?? pick(profileInfo, "avatarId", "avatarid");
   const clothesValue = pick(profileInfo, "clothes");
   const clothes = Array.isArray(clothesValue) ? clothesValue : bag(clothesValue) && Array.isArray(bag(clothesValue)?.ids) ? bag(clothesValue)?.ids as unknown[] : [];
   const weaponSkins = pick(basic, "weaponskinshows", "weaponSkinShows");
-  const assetIds = clothes.length ? clothes : Array.isArray(weaponSkins) ? weaponSkins : [];
+  const weaponItems = pick(profileInfo, "weapons");\n  const assetIds = [...clothes, ...(Array.isArray(weaponItems) ? weaponItems : []), ...(clothes.length ? [] : Array.isArray(weaponSkins) ? weaponSkins : [])];
   const br = data?.br;
   const cs = data?.cs;
   const selected = tab === "BR" ? br : cs;
@@ -117,7 +117,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const nickname = pick(basic, "nickname", "name");
   const level = pick(basic, "level", "accountlevel");
   const likes = pick(basic, "liked", "likes", "accountlikes");
-  const guildName = pick(clan, "clanname", "clanName", "name");
+  const guildName = pick(clan, "clanname", "clanName", "name");\n  const guildLevel = pick(clan, "clanLevel", "guildLevel");\n  const guildMembers = pick(clan, "memberNum", "guildMember");\n  const seasonId = pick(basic, "seasonId", "seasonid");\n  const accountCreated = pick(basic, "createTime", "createAt", "accountCreateTime");\n  const lastLogin = pick(basic, "lastLogin", "lastLoginAt", "accountLastLogin");\n  const petName = pick(pet, "name", "petName");\n  const petLevel = pick(pet, "level", "petLevel");\n  const creditScore = pick(credit, "creditScore");
   const brPoints = num(pick(basic, "rankingpoints", "rankingPoints", "brRankPoint"));
   const csPoints = num(pick(basic, "csrankingpoints", "csRankingPoints", "csRankPoint"));
   const rank = tab === "BR" ? brRankName(brPoints) ?? fmt(pick(basic, "rank", "brRank")) : csRankName(csPoints) ?? fmt(pick(basic, "csrank", "csRank"));
@@ -155,6 +155,12 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}{data.provider === "gameskinbo" && !data.br ? <div className="tracker-warning">GamesKinbo free API provides profile and BR/CS rank points. Add the optional Free Fire Community API key to unlock BR Solo/Duo/Squad career statistics. Match history is not documented.</div> : null}{data.provider === "nftoken" ? <div className="tracker-warning">Limited no-key profile source. Career statistics and ranked history require a verified stats API connection.</div> : null}
 
       {assetIds.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{assetIds.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(item) + ".png"} alt={"Free Fire equipped item " + (index + 1)} loading="lazy" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(item); } else { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; } }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
+
+      {(guildName || petLevel !== undefined || seasonId !== undefined || accountCreated !== undefined || lastLogin !== undefined || creditScore !== undefined) ? <section className="tracker-details"><div className="tracker-section-head"><div><BadgeCheck size={17} /><h3>ACCOUNT INTELLIGENCE <span>/ PROFILE DETAILS</span></h3></div><span>PUBLIC PROFILE DATA</span></div><div className="tracker-details-grid">
+        {guildName ? <article className="tracker-detail-card"><span>GUILD</span><strong>{String(guildName)}</strong><div><small>LEVEL</small><b>{fmt(guildLevel)}</b></div><div><small>MEMBERS</small><b>{fmt(guildMembers)}</b></div>{guildLeader ? <p>LEADER: {String(pick(guildLeader, "nickname", "name") ?? "—")}</p> : null}</article> : null}
+        {petLevel !== undefined || petName ? <article className="tracker-detail-card"><span>ACTIVE PET</span><strong>{String(petName ?? "Pet equipped")}</strong><div><small>LEVEL</small><b>{fmt(petLevel)}</b></div><div><small>EXPERIENCE</small><b>{fmt(pick(pet, "exp"))}</b></div></article> : null}
+        {seasonId !== undefined || accountCreated !== undefined || lastLogin !== undefined || creditScore !== undefined ? <article className="tracker-detail-card"><span>ACCOUNT</span><strong>Season {fmt(seasonId)}</strong><div><small>CREATED</small><b>{dateFmt(accountCreated)}</b></div><div><small>LAST LOGIN</small><b>{dateFmt(lastLogin)}</b></div><div><small>CREDIT SCORE</small><b>{fmt(creditScore)}</b></div></article> : null}
+      </div></section> : null}
 
       <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>{data.provider === "gameskinbo" ? "Competitive standing" : "Career performance"}</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
 
