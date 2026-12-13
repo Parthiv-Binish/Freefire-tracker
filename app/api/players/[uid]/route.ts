@@ -19,7 +19,7 @@ async function getJson(url: URL, extraHeaders: Record<string, string> = {}) {
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ uid: string }> }) {
-  const limited = enforceRateLimit(request, "player-lookup", 8);
+  const limited = enforceRateLimit(request, "player-lookup", 5);
   if (limited) return limited;
 
   const { uid: rawUid } = await context.params;
