@@ -56,7 +56,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     const provider = process.env.FF_PROVIDER ?? "freefireinfo";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown>;
-    let cs: Record<string, unknown> | null = null;
+    const cs: Record<string, unknown> | null = null;
 
     if (provider === "freefireinfo") {
       const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\\/$/, "");
