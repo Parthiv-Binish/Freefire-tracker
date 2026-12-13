@@ -86,6 +86,8 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const avatarId = pick(basic, "headPic", "headpic", "avatarId", "avatarid") ?? pick(profileInfo, "avatarId", "avatarid");
   const clothesValue = pick(profileInfo, "clothes");
   const clothes = Array.isArray(clothesValue) ? clothesValue : bag(clothesValue) && Array.isArray(bag(clothesValue)?.ids) ? bag(clothesValue)?.ids as unknown[] : [];
+  const weaponSkins = pick(basic, "weaponskinshows", "weaponSkinShows");
+  const assetIds = clothes.length ? clothes : Array.isArray(weaponSkins) ? weaponSkins : [];
   const br = data?.br;
   const cs = data?.cs;
   const selected = tab === "BR" ? br : cs;
@@ -116,7 +118,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       <div className="tracker-breadcrumb"><Link href="/"><ArrowLeft size={14} /> DROPZONE</Link><span>/</span><span>PLAYER PROFILE</span><button onClick={() => void load()} aria-label="Refresh player data"><RefreshCw size={14} /> REFRESH</button></div>
 
       <header className="tracker-player-hero">
-        <div className="tracker-avatar">{typeof avatarId === "string" || typeof avatarId === "number" ? <img src={"/api/assets/" + String(avatarId)} alt="Free Fire player avatar" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <UserRound size={42} />}</div>
+        <div className="tracker-avatar">{typeof avatarId === "string" || typeof avatarId === "number" ? <img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(avatarId) + ".png"} alt="Free Fire player avatar" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(avatarId); } else { event.currentTarget.style.display = "none"; } }} /> : <UserRound size={42} />}</div>
         <div className="tracker-player-main">
           <div className="tracker-kicker"><BadgeCheck size={13} /> FREE FIRE PLAYER <span className="region-pill">{region}</span></div>
           <h1>{String(nickname ?? "Unknown player")}</h1>
@@ -128,7 +130,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>
       {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}
 
-      {clothes.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{clothes.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"/api/assets/" + String(item)} alt={"Equipped Free Fire item " + (index + 1)} loading="lazy" onError={(event) => { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
+      {assetIds.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{assetIds.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(item) + ".png"} alt={"Free Fire equipped item " + (index + 1)} loading="lazy" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(item); } else { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; } }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
 
       <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>Career performance</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
 
