@@ -231,6 +231,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     if ((typeof accountId !== "string" && typeof accountId !== "number") || String(accountId) !== uid.data) {
       throw new Error("Provider response identity did not match the requested player UID.");
     }
+    const resolvedRegion = typeof basic.region === "string" ? basic.region.toUpperCase() : null;
+    if (provider === "gameskinbo" && resolvedRegion && resolvedRegion !== region.data) {
+      throw new Error("The provider resolved this UID to region " + resolvedRegion + ", not " + region.data + ".");
+    }
     const nickname = typeof basic.nickname === "string" ? basic.nickname : null;
     const level = typeof basic.level === "number" ? basic.level : null;
     const guild = (profile.clanbasicinfo ?? profile.clanBasicInfo) as Record<string, unknown> | undefined;
