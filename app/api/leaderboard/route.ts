@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "../../../lib/api-security";
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 
@@ -9,6 +10,9 @@ const regionSchema = z.enum(["IND", "BR"]);
 const modeSchema = z.enum(["br", "cs"]);
 
 export async function GET(request: NextRequest) {
+  const limited = enforceRateLimit(request, "leaderboard", 30);
+  if (limited) return limited;
+
   const region = regionSchema.safeParse((request.nextUrl.searchParams.get("region") ?? "IND").toUpperCase());
   const mode = modeSchema.safeParse((request.nextUrl.searchParams.get("mode") ?? "br").toLowerCase());
   if (!region.success || !mode.success) {

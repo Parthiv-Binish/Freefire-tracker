@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, ArrowLeft, BadgeCheck, CalendarClock, Crosshair, RefreshCw, ShieldAlert, Swords, Target, Trophy, UserRound } from "lucide-react";
+import RankBadge from "@/components/RankBadge";
 
 type Bag = Record<string, unknown>;
 type ApiResult = {
@@ -195,7 +196,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
           <h1>{String(nickname ?? "Unknown player")}</h1>
           <div className="tracker-player-meta"><span>UID {uid}</span><span>LEVEL {fmt(level)}</span>{likes !== undefined ? <span>{fmt(likes)} LIKES</span> : null}{guildName ? <span>GUILD {String(guildName)}</span> : null}</div>
         </div>
-        <div className="tracker-rank-box"><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + (tab === "CS" ? " RANK STARS" : " RANK POINTS") : "RANK DATA NOT PROVIDED"}</small></div>
+        <div className="tracker-rank-box"><RankBadge tier={String(rank)} size={68}/><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + (tab === "CS" ? " RANK STARS" : " RANK POINTS") : "RANK DATA NOT PROVIDED"}</small></div>
       </header>
 
       <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>

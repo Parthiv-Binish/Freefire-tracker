@@ -12,7 +12,7 @@ DropZone is an independent Free Fire player profile and rank tracker inspired by
 - Player profile, account level, likes, BR/CS rank points, guild, pet and equipped items.
 - BR/CS rank progression charts built from real profile snapshots collected by DropZone.
 - BR/CS leaderboard of players actually tracked on DropZone (not the global Garena Top 100).
-- Public item/avatar icons from a community-maintained CDN, with source attribution.
+- Free Fire item icons from the ShahGCreator community CDN, served through a cached server-side proxy.
 - No fake players, fabricated match history or invented statistics.
 
 ## Technology
@@ -39,6 +39,16 @@ DropZone is an independent Free Fire player profile and rank tracker inspired by
 
 The app never calls providers directly from the browser. The GamesKinbo API key is server-side only.
 
+### Item artwork: ShahGCreator community CDN
+
+- Source: https://github.com/ShahGCreator/icon
+- Direct CDN pattern: https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/{item_ID}.png
+- No API key or separate account required.
+- DropZone proxies and caches images through `/api/assets/:itemId`.
+- The library contains item icons by numeric ID; it is not a player-statistics API or a documented rank-badge library.
+
+The repository's code licence does not automatically grant rights to the underlying Free Fire artwork. Check asset provenance and rights before public or commercial use.
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -56,18 +66,18 @@ Never commit environment files, database URLs or API keys.
 - GET /api/leaderboard?region=IND&mode=br|cs — Neon-backed DropZone tracked-player ranking, not global Top 100.
 - GET /api/provider-health?uid=PLAYER_UID&region=IND — checks database connectivity and the configured profile API.
 - GET /api/provider-usage — reads the GamesKinbo quota without exposing its key.
-- GET /api/assets/:itemId — optional Free Fire Community asset proxy; requires an asset-enabled plan.
+- GET /api/assets/:itemId — cached PNG item icon from the ShahGCreator jsDelivr CDN; no API key required.
 
 ## Run locally
 
 Requirements: Node.js 20.9+.
 
 1. Clone https://github.com/Parthiv-Binish/Freefire-tracker
-2. Run npm install.
-3. Copy .env.example to .env.local.
-4. Add GAMESKINBO_API_KEY and DATABASE_URL.
-5. Apply database/migrations/0001_initial.sql to the dedicated Neon database.
-6. Run npm run dev.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local`.
+4. Add `GAMESKINBO_API_KEY` and `DATABASE_URL`.
+5. Apply `database/migrations/0001_initial.sql` to the dedicated Neon database.
+6. Run `npm run dev`.
 
 ## Current infrastructure status
 

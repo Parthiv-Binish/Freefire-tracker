@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { adminAuthorized, enforceRateLimit } from "../../../lib/api-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!adminAuthorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  const limited = enforceRateLimit(request, "provider-usage", 5);
+  if (limited) return limited;
   const key = process.env.GAMESKINBO_API_KEY;
   if (!key) {
     return NextResponse.json({ success: false, error: "GAMESKINBO_API_KEY is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });

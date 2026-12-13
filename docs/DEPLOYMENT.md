@@ -22,6 +22,8 @@ See [Neon setup](NEON-SETUP.md) and [data-source research](DATA-SOURCES.md).
 
 Required:
 - `DATABASE_URL`: Neon pooled connection string.
+- `DROPZONE_GATEWAY_TOKEN`: generate a random 32+ byte secret and set the exact same value in Vercel and Render. The Next.js player route sends it to the private FastAPI gateway.
+- `DROPZONE_ADMIN_TOKEN`: separate random 32+ byte secret for admin-only provider diagnostics in Vercel.
 
 For the experimental GitHub-discovered provider:
 - `FF_PROVIDER=freefireinfo`
@@ -34,6 +36,16 @@ For the documented provider:
 - `FF_API_USER_AGENT`
 
 Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git.
+
+For Windows PowerShell, generate each secret separately with:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToHexString($bytes).ToLower()
+```
+
+Set `DROPZONE_GATEWAY_TOKEN` in both Vercel and Render. Set `DROPZONE_ADMIN_TOKEN` in Vercel only. Do not paste either value into chat or commit it.
 
 ## Verification after deploy
 
@@ -48,3 +60,13 @@ Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git.
 ## Hosting note
 
 Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes a commercial service, review Vercel's current plan terms and select hosting that permits the intended use.
+
+## Rank icon proxy
+
+The Next.js route `/api/rank-icon/[tier]` accepts only the documented tier slugs (bronze, silver, gold, platinum, diamond, heroic, elite-heroic, master, elite-master and grandmaster). It requests `<tier-slug>.png` from the configured HTTPS image directory and forwards `RANK_ICON_API_KEY` as a server-side Bearer token. It does not guess Free Fire internal asset IDs or expose the key to the browser.
+
+Set these optional variables in Vercel:
+- `RANK_ICON_API_BASE_URL`: HTTPS base directory containing the tier PNG files.
+- `RANK_ICON_API_KEY`: optional Bearer token required by that image host.
+
+The configured provider must support that exact URL and authentication contract. If it is absent or returns an unsupported image, the frontend falls back to its built-in SVG rank badge. Do not configure a third-party provider until its image paths and key scheme are verified.

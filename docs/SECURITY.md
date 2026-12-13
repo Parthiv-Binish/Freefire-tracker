@@ -11,7 +11,10 @@
 ## API protection
 
 - Validate UIDs and region codes.
-- Add per-IP rate limiting and global provider quota controls before public launch.
+- Public lookup, history, leaderboard and asset routes have per-IP request limits. The current in-process limiter is best-effort only: serverless instances do not share counters. Add a shared limiter (for example, a database-backed counter or managed edge rate limit) before treating this as production-grade abuse protection.
+- The Render FastAPI gateway requires `Authorization: Bearer <DROPZONE_GATEWAY_TOKEN>` for player requests. Set the same random 32+ byte secret in Vercel and Render. Interactive API docs and the OpenAPI schema are disabled.
+- Provider health and quota diagnostics require `Authorization: Bearer <DROPZONE_ADMIN_TOKEN>` and are rate limited. Set a long random `DROPZONE_ADMIN_TOKEN` in Vercel; never expose it in a `NEXT_PUBLIC_*` variable or browser code.
+- Use provider-side quota alerts and an edge/WAF rate limit as a second layer; application limits alone cannot prevent distributed abuse.
 - Set request timeouts and response-size limits.
 - Deduplicate concurrent refreshes for the same player.
 - Do not automatically retry permanent errors.

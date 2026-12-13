@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { adminAuthorized, enforceRateLimit } from "../../../lib/api-security";
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 
@@ -8,6 +9,10 @@ export const dynamic = "force-dynamic";
 const uidSchema = z.string().regex(/^\d{5,15}$/);
 
 export async function GET(request: NextRequest) {
+  if (!adminAuthorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  const limited = enforceRateLimit(request, "provider-health", 5);
+  if (limited) return limited;
+
   const provider = process.env.FF_PROVIDER || "gameskinbo";
   const uid = uidSchema.safeParse(request.nextUrl.searchParams.get("uid") ?? "");
   const region = (request.nextUrl.searchParams.get("region") ?? "IND").toUpperCase();
