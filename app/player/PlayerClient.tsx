@@ -1,12 +1,12 @@
-import Link from "next/link";
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, ShieldAlert, Swords, UserRound, Activity } from "lucide-react";
 
 type ApiResult = {
   success?: boolean; provider?: string; fetchedAt?: string; cached?: boolean; stale?: boolean;
   profile?: Record<string, unknown>; br?: Record<string, unknown>; cs?: Record<string, unknown>;
-  error?: string; message?: string;
+  error?: string; message?: string; warning?: string;
 };
 function pick(source: Record<string, unknown> | undefined, ...keys: string[]) {
   if (!source) return undefined;
@@ -23,7 +23,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
-    if (!/^\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
+    if (!/^\\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
     setLoading(true);
     try {
       const response = await fetch("/api/players/" + encodeURIComponent(uid) + "?region=" + encodeURIComponent(region), { cache: "no-store" });
@@ -51,6 +51,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
     <>
       <div className="profile-banner"><div className="profile-avatar"><UserRound size={36} /></div><div className="profile-identity"><span>INDIA SERVER / PROVIDER RESPONSE</span><h2>{String(nickname ?? "Unknown player")}</h2><p>UID {uid} · Level {show(level)}</p></div><div className="profile-ranks"><div><span>BR RANK</span><strong>{show(brRank)}</strong></div><div><span>CS RANK</span><strong>{show(csRank)}</strong></div></div></div>
       <div className="data-meta"><span><i /> SOURCE: {data?.provider ?? "Configured provider"}</span><span>{data?.stale ? "STALE CACHED DATA" : data?.cached ? "CACHED RESPONSE" : "FRESH PROVIDER RESPONSE"}</span><span>UPDATED {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "UNKNOWN"}</span></div>
+      {data?.warning ? <p className="missing-data">{data.warning}</p> : null}
       <div className="stats-section-title"><div><Activity size={17} /><h3>BATTLE ROYALE / CAREER</h3></div><span>PROVIDER-SUPPORTED FIELDS</span></div>
       {[{ name: "SOLO", stats: brSolo }, { name: "DUO", stats: brDuo }, { name: "SQUAD", stats: brSquad }].map((mode) =>
         <section className="mode-panel" key={mode.name}><div className="mode-title"><Swords size={16} /><h4>{mode.name}</h4></div>
@@ -62,7 +63,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
           </div> : <p className="missing-data">This mode is not present in the provider response.</p>}
         </section>)}
       <div className="data-disclaimer">Statistics are shown only when returned by the configured source. A dash means the provider did not supply that field; it does not mean zero.</div>
-      <div className="profile-actions"><Link href="/" className="outline-button"><ArrowLeft size={15} /> NEW SEARCH</a><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> REFRESH</button></div>
+      <div className="profile-actions"><Link href="/" className="outline-button"><ArrowLeft size={15} /> NEW SEARCH</Link><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> REFRESH</button></div>
     </>}
     <div className="lookup-note">DropZone is an independent community project and is not affiliated with Garena.</div>
   </section>;
