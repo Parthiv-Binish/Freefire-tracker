@@ -77,7 +77,7 @@ Never commit `.env.local`, database URLs or API keys.
 - `GET /api/provider-health` — upstream health check.
 - `GET /api/assets/:itemId` — server-side Free Fire asset proxy (requires a provider key and an asset-enabled plan).
 
-The leaderboard and asset adapters are newly added and must not be described as production-verified until their upstream responses are tested. No mock ranking entries are included.
+The global India Top-100 feed is currently unavailable from researched public providers. DropZone therefore uses a database-backed tracked-player leaderboard when Neon is connected. No mock ranking entries are included.
 
 ## Documentation
 
