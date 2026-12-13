@@ -33,7 +33,7 @@ On 13 December 2026, the deployed DropZone backend was called directly:
 - NFTOKEN health/profile routes: HTTP 404.
 - GamesKinbo: not tested because no key is configured.
 - Free Fire Community API: not tested because no key is configured.
-- Neon: no working DATABASE_URL is configured.
+- Neon: connected to the Vercel project; initial schema migration applied and tables verified.
 
 ## Free GamesKinbo key setup
 
@@ -51,7 +51,7 @@ The homepage lists 100 calls/month and 5/minute; use the dashboard usage counter
 
 - Profile, account level, likes, guild, BR/CS rank points and equipped items with GamesKinbo.
 - BR Solo/Duo/Squad career stats if the optional Free Fire Community API is configured.
-- BR/CS tracked-player rankings after Neon is connected and real profiles have been stored.
+- BR/CS tracked-player rankings after real profiles have been stored in the connected Neon database.
 - No global India Top-100 ranking until a provider offers a live, documented, permitted endpoint.
 - No match-by-match history until a provider exposes a supported feed.
 
