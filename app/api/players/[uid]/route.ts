@@ -59,7 +59,41 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     let br: Record<string, unknown> | null;
     let cs: Record<string, unknown> | null = null;
 
-    if (provider === "nftoken") {\n      const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\\/$/, "");\n      const infoUrl = new URL(base + "/player-info");\n      infoUrl.searchParams.set("uid", uid.data);\n      const payload = await getJson(infoUrl) as Record<string, unknown>;\n      const account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;\n      if (!account) throw new Error("NFTOKEN provider returned no AccountInfo object.");\n      const profileInfo = (payload.AccountProfileInfo ?? payload.accountProfileInfo) as Record<string, unknown> | undefined;\n      const guild = (payload.GuildInfo ?? payload.guildInfo) as Record<string, unknown> | undefined;\n      profile = {\n        basicInfo: {\n          accountId: account.AccountID ?? account.accountId,\n          nickname: account.AccountName ?? account.nickname,\n          level: account.AccountLevel ?? account.level,\n          region: account.AccountRegion ?? account.region,\n          rank: account.BrMaxRank ?? account.rank,\n          maxRank: account.BrMaxRank ?? account.maxRank,\n          rankingPoints: account.BrRankPoint ?? account.rankingPoints,\n          csRank: account.CsMaxRank ?? account.csRank,\n          csMaxRank: account.CsMaxRank ?? account.csMaxRank,\n          csRankingPoints: account.CsRankPoint ?? account.csRankingPoints,\n          liked: account.AccountLikes ?? account.likes,\n          seasonId: account.AccountSeasonId ?? account.seasonId,\n          bannerId: account.AccountBannerId ?? account.bannerId,\n          headPic: account.AccountAvatarId ?? account.avatarId,\n          weaponSkinShows: account.EquippedWeapon ?? account.weaponSkinShows,\n        },\n        profileInfo: { avatarId: account.AccountAvatarId ?? account.avatarId, clothes: profileInfo?.EquippedOutfit ?? profileInfo?.clothes ?? [] },\n        clanBasicInfo: guild ? { clanId: guild.GuildID ?? guild.guildId, clanName: guild.GuildName ?? guild.guildName, clanLevel: guild.GuildLevel ?? guild.guildLevel, memberNum: guild.GuildMember ?? guild.guildMember } : undefined,\n        petInfo: payload.petInfo ?? {},\n        socialInfo: payload.socialinfo ?? payload.socialInfo ?? {},\n      };\n      br = null;\n      cs = null;\n    } else if (provider === "freefireinfo") {
+    if (provider === "nftoken") {
+      const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\/$/, "");
+      const infoUrl = new URL(base + "/player-info");
+      infoUrl.searchParams.set("uid", uid.data);
+      const payload = await getJson(infoUrl) as Record<string, unknown>;
+      const account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
+      if (!account) throw new Error("NFTOKEN provider returned no AccountInfo object.");
+      const profileInfo = (payload.AccountProfileInfo ?? payload.accountProfileInfo) as Record<string, unknown> | undefined;
+      const guild = (payload.GuildInfo ?? payload.guildInfo) as Record<string, unknown> | undefined;
+      profile = {
+        basicInfo: {
+          accountId: account.AccountID ?? account.accountId,
+          nickname: account.AccountName ?? account.nickname,
+          level: account.AccountLevel ?? account.level,
+          region: account.AccountRegion ?? account.region,
+          rank: account.BrMaxRank ?? account.rank,
+          maxRank: account.BrMaxRank ?? account.maxRank,
+          rankingPoints: account.BrRankPoint ?? account.rankingPoints,
+          csRank: account.CsMaxRank ?? account.csRank,
+          csMaxRank: account.CsMaxRank ?? account.csMaxRank,
+          csRankingPoints: account.CsRankPoint ?? account.csRankingPoints,
+          liked: account.AccountLikes ?? account.likes,
+          seasonId: account.AccountSeasonId ?? account.seasonId,
+          bannerId: account.AccountBannerId ?? account.bannerId,
+          headPic: account.AccountAvatarId ?? account.avatarId,
+          weaponSkinShows: account.EquippedWeapon ?? account.weaponSkinShows,
+        },
+        profileInfo: { avatarId: account.AccountAvatarId ?? account.avatarId, clothes: profileInfo?.EquippedOutfit ?? profileInfo?.clothes ?? [] },
+        clanBasicInfo: guild ? { clanId: guild.GuildID ?? guild.guildId, clanName: guild.GuildName ?? guild.guildName, clanLevel: guild.GuildLevel ?? guild.guildLevel, memberNum: guild.GuildMember ?? guild.guildMember } : undefined,
+        petInfo: payload.petInfo ?? {},
+        socialInfo: payload.socialinfo ?? payload.socialInfo ?? {},
+      };
+      br = null;
+      cs = null;
+    } else if (provider === "freefireinfo") {
       const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\/$/, "");
       const profileUrl = new URL(base + "/api/v1/player-profile");
       profileUrl.searchParams.set("uid", uid.data);
