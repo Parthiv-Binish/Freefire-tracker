@@ -122,7 +122,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
         <div className="tracker-player-main">
           <div className="tracker-kicker"><BadgeCheck size={13} /> FREE FIRE PLAYER <span className="region-pill">{region}</span></div>
           <h1>{String(nickname ?? "Unknown player")}</h1>
-          <div className="tracker-player-meta"><span>UID {uid}</span><span>LEVEL {fmt(level)}</span>{guildName ? <span>GUILD {String(guildName)}</span> : null}</div>
+          <div className="tracker-player-meta"><span>UID {uid}</span><span>LEVEL {fmt(level)}</span>{likes !== undefined ? <span>{fmt(likes)} LIKES</span> : null}{guildName ? <span>GUILD {String(guildName)}</span> : null}</div>
         </div>
         <div className="tracker-rank-box"><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + " RANK POINTS" : "RANK POINTS NOT PROVIDED"}</small></div>
       </header>
