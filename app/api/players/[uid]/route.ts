@@ -60,7 +60,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     const provider = process.env.FF_PROVIDER || "gameskinbo";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown> | null;
-    let cs: Record<string, unknown> | null = null;
+    let cs: Record<string, unknown> | null = null;\n    let warning: string | undefined;
 
     if (provider === "gameskinbo") {
       const key = process.env.GAMESKINBO_API_KEY;
@@ -121,6 +121,26 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       };
       br = null;
       cs = null;
+      if (process.env.FF_API_KEY) {
+        const statsBase = (process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\/$/, "");
+        const apiRegion = region.data === "IND" ? "ind" : region.data === "BR" || region.data === "US" ? "br" : "sg";
+        const statsUrl = new URL(statsBase + "/stats");
+        statsUrl.searchParams.set("region", apiRegion);
+        statsUrl.searchParams.set("uid", uid.data);
+        try {
+          const statsResponse = await fetch(statsUrl, {
+            headers: { "x-api-key": process.env.FF_API_KEY, "User-Agent": process.env.FF_API_USER_AGENT ?? "DropZone/1.0", Accept: "application/json" },
+            signal: AbortSignal.timeout(15000),
+            next: { revalidate: 600 },
+          });
+          if (statsResponse.ok) br = await statsResponse.json() as Record<string, unknown>;
+          else warning = "GamesKinbo profile loaded, but the optional career-stat provider returned HTTP " + statsResponse.status + ".";
+        } catch {
+          warning = "GamesKinbo profile loaded, but the optional career-stat provider is unavailable.";
+        }
+      } else {
+        warning = "GamesKinbo provides profile and BR/CS rank data. Add the optional Free Fire Community API key to unlock BR Solo/Duo/Squad career statistics.";
+      }
     } else if (provider === "nftoken") {
       const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\/$/, "");
       const infoUrl = new URL(base + "/get");
@@ -264,7 +284,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       }
     }
 
-    return json({ success: true, provider, fetchedAt, cached: false, storageConfigured, profile, br, cs });
+    return json({ success: true, provider, fetchedAt, cached: false, storageConfigured, profile, br, cs, warning });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown provider error";
     console.error("DropZone lookup failed:", message);
