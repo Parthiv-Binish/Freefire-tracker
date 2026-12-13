@@ -94,7 +94,6 @@ async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "version": APP_VERSION,
-
     }
 
 
