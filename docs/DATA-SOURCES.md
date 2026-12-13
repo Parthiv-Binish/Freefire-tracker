@@ -38,10 +38,12 @@ Example routes documented in its README:
 However:
 - The repository currently exposes a README rather than a self-hostable implementation.
 - The hosted service is on Render; free instances may sleep and have cold starts.
-- The README does not establish an SLA, guaranteed rate limits or commercial-use permission.
-- Its sample payloads include old-looking timestamps/season values; live freshness must be tested.
-- The search example shown in the README uses a US parameter while returned sample records show BR, so region behavior must be verified.
-- No production decision should be made until the API is tested with multiple known Indian UIDs and its owner confirms usage terms.
+- The README recommends a maximum of 60 requests/minute per IP and bursts up to 10 requests/second, while warning that rate policies may vary. Treat these as recommendations, not a guaranteed quota or SLA.
+- The README explicitly warns that the service may have downtime, change or be discontinued without notice.
+- Its example search request uses a US parameter while the sample response records show BR; region behavior must be verified.
+- The repository currently contains a README rather than a self-hostable server implementation.
+- The README describes educational/informational use and asks users to respect Garena's Terms; it does not provide a clear commercial-use licence.
+- No production decision should be made until the API is tested with multiple known Indian UIDs and the owner confirms permitted use, caching, storage and public display.
 
 Status: **Experimental only.** Do not treat this as a dependable production API or promise availability.
 
