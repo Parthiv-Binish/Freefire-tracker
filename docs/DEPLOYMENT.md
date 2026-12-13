@@ -2,71 +2,56 @@
 
 ## Before deployment
 
-1. Create a dedicated Neon project named `dropzone`.
+1. Create or connect the dedicated Neon project.
 2. Apply `database/migrations/0001_initial.sql`.
-3. Copy the pooled Neon connection string.
-4. Validate the selected Free Fire provider against real Indian UIDs.
-5. Confirm provider caching, storage and public-display terms.
+3. Confirm the pooled Neon connection string is configured in Vercel.
+4. Create a GamesKinbo API key from https://api.gameskinbo.com/login.
+5. Confirm the provider's current quota and terms for caching and public display.
 
 See [Neon setup](NEON-SETUP.md) and [data-source research](DATA-SOURCES.md).
 
 ## Deploy
 
 1. Import `Parthiv-Binish/Freefire-tracker` into Vercel.
-2. Select the Next.js framework preset.
-3. Use the repository root as the project root.
-4. Add the environment variables below to Preview and Production.
-5. Deploy.
+2. Select the Next.js framework preset and repository root.
+3. Add the environment variables below to Production (and Preview if needed).
+4. Deploy.
 
 ## Environment variables
 
-Required:
-- `DATABASE_URL`: Neon pooled connection string.
-- `DROPZONE_GATEWAY_TOKEN`: generate a random 32+ byte secret and set the exact same value in Vercel and Render. The Next.js player route sends it to the private FastAPI gateway.
-- `DROPZONE_ADMIN_TOKEN`: separate random 32+ byte secret for admin-only provider diagnostics in Vercel.
+Required for player lookup:
+- `GAMESKINBO_API_KEY`: API key from the GamesKinbo dashboard.
+- `FF_PROVIDER=gameskinbo` (default).
+- `GAMESKINBO_API_BASE_URL=https://api.gameskinbo.com` (default).
 
-For the experimental GitHub-discovered provider:
-- `FF_PROVIDER=freefireinfo`
-- `FF_FREEFIREINFO_BASE_URL=https://freefireinfo-zy9l.onrender.com`
+Required for profile history and tracked-player leaderboards:
+- `DATABASE_URL`: Neon pooled Postgres connection string.
 
-For the documented provider:
-- `FF_PROVIDER=community`
-- `FF_API_BASE_URL=https://developers.freefirecommunity.com/api/v1`
-- `FF_API_KEY`
-- `FF_API_USER_AGENT`
+Optional:
+- `DROPZONE_ADMIN_TOKEN`: protects the admin-only provider health and quota diagnostics.
+- `FF_PROVIDER=community`, `FF_API_KEY`, `FF_API_BASE_URL` and `FF_API_USER_AGENT`: optional Free Fire Community API integration.
 
-Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git.
+The Next.js server calls GamesKinbo directly at `/ff-info/get` and keeps the API key server-side. The player lookup no longer requires a Render FastAPI gateway or `DROPZONE_GATEWAY_TOKEN`.
 
-For Windows PowerShell, generate each secret separately with:
+Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git. Do not paste API keys into chat.
 
-```powershell
-$bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-[Convert]::ToHexString($bytes).ToLower()
-```
+## Verify
 
-Set `DROPZONE_GATEWAY_TOKEN` in both Vercel and Render. Set `DROPZONE_ADMIN_TOKEN` in Vercel only. Do not paste either value into chat or commit it.
-
-## Verification after deploy
-
-- Open the homepage and confirm responsive layout.
-- Submit a known Indian UID with permission to look up the profile.
-- Confirm profile and supported stats come from the provider response.
-- Confirm the response is stored in Neon.
-- Repeat the lookup within ten minutes and confirm the database cache is used.
-- Temporarily make the provider unavailable in a test environment and verify stale data is clearly labelled.
-- Check Vercel logs for errors without logging API keys or full player payloads.
+- Open the homepage and submit a known Indian UID with permission to look up the profile.
+- Check `/api/players/UID?region=IND` for a real provider response.
+- Check `/api/provider-health?uid=UID&region=IND` with the admin token to test provider and database connectivity.
+- Confirm successful responses are stored in Neon.
+- Repeat the lookup within ten minutes and confirm database cache behavior.
+- If the provider is unavailable, verify stale stored data is clearly labelled.
 
 ## Hosting note
 
-Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes a commercial service, review Vercel's current plan terms and select hosting that permits the intended use.
+Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes commercial, review Vercel's current plan terms.
 
 ## Rank icon proxy
 
-The Next.js route `/api/rank-icon/[tier]` accepts only the documented tier slugs (bronze, silver, gold, platinum, diamond, heroic, elite-heroic, master, elite-master and grandmaster). It requests `<tier-slug>.png` from the configured HTTPS image directory and forwards `RANK_ICON_API_KEY` as a server-side Bearer token. It does not guess Free Fire internal asset IDs or expose the key to the browser.
+The route `/api/rank-icon/[tier]` accepts documented tier slugs and uses the configured HTTPS image directory. It falls back to the built-in SVG badge when no valid image is available. Optional variables:
+- `RANK_ICON_API_BASE_URL`
+- `RANK_ICON_API_KEY`
 
-Set these optional variables in Vercel:
-- `RANK_ICON_API_BASE_URL`: HTTPS base directory containing the tier PNG files.
-- `RANK_ICON_API_KEY`: optional Bearer token required by that image host.
-
-The configured provider must support that exact URL and authentication contract. If it is absent or returns an unsupported image, the frontend falls back to its built-in SVG rank badge. Do not configure a third-party provider until its image paths and key scheme are verified.
+Only configure a provider after verifying its exact image paths and authentication contract.
