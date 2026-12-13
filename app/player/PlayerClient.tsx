@@ -96,8 +96,10 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const level = pick(basic, "level", "accountlevel");
   const likes = pick(basic, "liked", "likes", "accountlikes");
   const guildName = pick(clan, "clanname", "clanName", "name");
-  const rank = tab === "BR" ? pick(basic, "rank", "brRank") : pick(basic, "csrank", "csRank");
-  const rankPoints = tab === "BR" ? pick(basic, "rankingpoints", "rankingPoints", "brRankPoint") : pick(basic, "csrankingpoints", "csRankingPoints", "csRankPoint");
+  const brPoints = num(pick(basic, "rankingpoints", "rankingPoints", "brRankPoint"));
+  const csPoints = num(pick(basic, "csrankingpoints", "csRankingPoints", "csRankPoint"));
+  const rank = tab === "BR" ? brRankName(brPoints) ?? fmt(pick(basic, "rank", "brRank")) : csRankName(csPoints) ?? fmt(pick(basic, "csrank", "csRank"));
+  const rankPoints = tab === "BR" ? brPoints : csPoints;
 
   const allStats = modes.flatMap((m) => m.data ? [m.data] : []);
   const totalGames = allStats.reduce((sum, s) => sum + (num(metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches")) ?? 0), 0);
@@ -128,21 +130,26 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       </header>
 
       <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>
-      {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}{data.provider === "nftoken" ? <div className="tracker-warning">Limited no-key profile source. Career statistics and ranked history require a verified stats API connection.</div> : null}
+      {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}{data.provider === "gameskinbo" ? <div className="tracker-warning">GamesKinbo free API provides profile, BR/CS rank points, guild and equipped items. It does not document career match totals or match history, so those metrics are not fabricated.</div> : null}{data.provider === "nftoken" ? <div className="tracker-warning">Limited no-key profile source. Career statistics and ranked history require a verified stats API connection.</div> : null}
 
       {assetIds.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{assetIds.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(item) + ".png"} alt={"Free Fire equipped item " + (index + 1)} loading="lazy" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(item); } else { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; } }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
 
       <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>Career performance</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
 
-      <div className="tracker-stat-grid">
+      {data.provider === "gameskinbo" ? <div className="tracker-stat-grid">
+        <StatCard label="BR RANK POINTS" value={fmt(brPoints)} detail={brRankName(brPoints) ?? "Rank tier unavailable"} icon={Trophy} />
+        <StatCard label="CS RANK POINTS" value={fmt(csPoints)} detail={csRankName(csPoints) ?? "Rank tier unavailable"} icon={Trophy} />
+        <StatCard label="ACCOUNT LEVEL" value={fmt(level)} detail="Player level" icon={Activity} />
+        <StatCard label="LIKES" value={fmt(likes)} detail="Community likes" icon={Target} />
+      </div> : <div className="tracker-stat-grid">
         <StatCard label="MATCHES" value={hasGames ? fmt(totalGames) : "—"} detail="Career total across available modes" icon={Activity} />
         <StatCard label="WINS" value={allStats.some(s => metric(s, "wins", "totalWins") !== undefined) ? fmt(totalWins) : "—"} detail={pct(winRate) + " win rate"} icon={Trophy} />
         <StatCard label="KILLS" value={hasKills ? fmt(totalKills) : "—"} detail="Career eliminations" icon={Crosshair} />
         <StatCard label="K/D RATIO" value={kd !== undefined ? kd.toFixed(2) : "—"} detail={totalDeaths ? fmt(totalDeaths) + " deaths" : "Deaths not provided"} icon={Target} />
-      </div>
+      </div>}
 
       <div className="tracker-section-head"><div><Swords size={17} /><h3>{tab === "BR" ? "BATTLE ROYALE" : "CLASH SQUAD"} <span>/ CAREER MODES</span></h3></div><span>SOLO · DUO · SQUAD</span></div>
-      {hasStats ? <div className="tracker-mode-grid">{modes.map((mode) => {
+      {data.provider === "gameskinbo" ? <div className="tracker-empty"><Activity size={22} /><strong>Career match statistics are not included in this free profile endpoint.</strong><p>DropZone can show your real BR and CS rank points, profile, guild and equipment. It will add kills, wins and K/D only when a verified statistics API supplies them.</p></div> : hasStats ? <div className="tracker-mode-grid">{modes.map((mode) => {
         const s = mode.data;
         const games = metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches");
         const wins = metric(s, "wins", "totalWins");
