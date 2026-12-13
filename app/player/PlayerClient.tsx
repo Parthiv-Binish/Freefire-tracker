@@ -37,8 +37,8 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const br = (data?.br?.data ?? data?.br) as Record<string, unknown> | undefined;
   const nickname = pick(basic, "nickname", "name");
   const level = pick(basic, "level");
-  const brRank = pick(basic, "rank", "rankingpoints", "rankingPoints");
-  const csRank = pick(basic, "csrank", "csRank", "csrankingpoints", "csRankingPoints");
+  const brRank = pick(basic, "rank");
+  const csRank = pick(basic, "csrank", "csRank");
   const brSolo = (br?.solostats ?? br?.soloStats ?? br?.brCareer_solo) as Record<string, unknown> | undefined;
   const brDuo = (br?.duostats ?? br?.duoStats ?? br?.brCareer_duo) as Record<string, unknown> | undefined;
   const brSquad = (br?.quadstats ?? br?.squadStats ?? br?.brCareer_squad) as Record<string, unknown> | undefined;
