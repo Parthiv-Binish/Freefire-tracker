@@ -74,10 +74,27 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       if (!account) {
         const fallbackUrl = new URL(base + "/player-info");
         fallbackUrl.searchParams.set("uid", uid.data);
-        payload = await getJson(fallbackUrl) as Record<string, unknown>;
-        account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
+        try {
+          payload = await getJson(fallbackUrl) as Record<string, unknown>;
+          account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
+        } catch {
+          // Try the lightweight no-key public profile endpoint below.
+        }
       }
-      if (!account) throw new Error("NFTOKEN provider returned no AccountInfo object (keys: " + Object.keys(payload).join(", ") + ").");
+      if (!account) {
+        const checkUrl = new URL(base + "/checkbanned");
+        checkUrl.searchParams.set("id", uid.data);
+        payload = await getJson(checkUrl) as Record<string, unknown>;
+        if (payload.player_id && payload.nickname) {
+          account = {
+            AccountID: payload.player_id,
+            AccountName: payload.nickname,
+            AccountLevel: payload.level,
+            AccountRegion: payload.region,
+          };
+        }
+      }
+      if (!account) throw new Error("NFTOKEN provider returned no supported profile fields (keys: " + Object.keys(payload).join(", ") + ").");
       const profileInfo = (payload.AccountProfileInfo ?? payload.accountProfileInfo) as Record<string, unknown> | undefined;
       const guild = (payload.GuildInfo ?? payload.guildInfo) as Record<string, unknown> | undefined;
       profile = {
