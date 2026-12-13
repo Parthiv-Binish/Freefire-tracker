@@ -1,57 +1,60 @@
-# Vercel deployment
+# DropZone deployment
 
-## Before deployment
+## Services
 
-1. Create or connect the dedicated Neon project.
-2. Apply `database/migrations/0001_initial.sql`.
-3. Confirm the pooled Neon connection string is configured in Vercel.
-4. Create a GamesKinbo API key from https://api.gameskinbo.com/login.
-5. Confirm the provider's current quota and terms for caching and public display.
+- **Vercel:** Next.js frontend and server-side API routes.
+- **Render:** FastAPI provider gateway (`dropzone-data-api`).
+- **Neon:** PostgreSQL for tracked profiles and history.
 
-See [Neon setup](NEON-SETUP.md) and [data-source research](DATA-SOURCES.md).
+## Render configuration
 
-## Deploy
+Service: `dropzone-data-api`
 
-1. Import `Parthiv-Binish/Freefire-tracker` into Vercel.
-2. Select the Next.js framework preset and repository root.
-3. Add the environment variables below to Production (and Preview if needed).
-4. Deploy.
+- Repository: `Parthiv-Binish/Freefire-tracker`
+- Root directory: repository root
+- Build: `pip install -r backend/requirements.txt`
+- Start: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
 
-## Environment variables
-
-Required for player lookup:
-- `GAMESKINBO_API_KEY`: API key from the GamesKinbo dashboard.
-- `FF_PROVIDER=gameskinbo` (default).
-- `GAMESKINBO_API_BASE_URL=https://api.gameskinbo.com` (default).
-
-Required for profile history and tracked-player leaderboards:
-- `DATABASE_URL`: Neon pooled Postgres connection string.
+Required Render environment variables:
+- `GAMESKINBO_API_KEY`
+- `DROPZONE_GATEWAY_TOKEN`
 
 Optional:
-- `DROPZONE_ADMIN_TOKEN`: protects the admin-only provider health and quota diagnostics.
-- `FF_PROVIDER=community`, `FF_API_KEY`, `FF_API_BASE_URL` and `FF_API_USER_AGENT`: optional Free Fire Community API integration.
+- `PROFILE_CACHE_SECONDS=300`
+- `FF_API_KEY` for the optional career stats provider.
 
-The Next.js server calls GamesKinbo directly at `/ff-info/get` and keeps the API key server-side. The player lookup no longer requires a Render FastAPI gateway or `DROPZONE_GATEWAY_TOKEN`.
+Health endpoint: `https://dropzone-data-api.onrender.com/health`
 
-Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git. Do not paste API keys into chat.
+## Vercel configuration
 
-## Verify
+Required:
+- `DROPZONE_DATA_API_URL=https://dropzone-data-api.onrender.com`
+- `DROPZONE_GATEWAY_TOKEN` (must exactly match Render)
+- `DATABASE_URL` (Neon pooled connection string)
 
-- Open the homepage and submit a known Indian UID with permission to look up the profile.
-- Check `/api/players/UID?region=IND` for a real provider response.
-- Check `/api/provider-health?uid=UID&region=IND` with the admin token to test provider and database connectivity.
-- Confirm successful responses are stored in Neon.
-- Repeat the lookup within ten minutes and confirm database cache behavior.
-- If the provider is unavailable, verify stale stored data is clearly labelled.
+Optional:
+- `DROPZONE_ADMIN_TOKEN` for admin-only provider diagnostics.
 
-## Hosting note
+The GamesKinbo key belongs on Render only. Do not copy it to Vercel or expose it through `NEXT_PUBLIC_*`.
 
-Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes commercial, review Vercel's current plan terms.
+## Player request flow
 
-## Rank icon proxy
+The frontend calls `/api/players/{uid}?region=IND`. Vercel checks Neon first, then calls Render `/v1/player/{uid}?region=IND` with an Authorization Bearer header. Render calls GamesKinbo and returns the upstream profile. Vercel stores successful responses in Neon.
 
-The route `/api/rank-icon/[tier]` accepts documented tier slugs and uses the configured HTTPS image directory. It falls back to the built-in SVG badge when no valid image is available. Optional variables:
-- `RANK_ICON_API_BASE_URL`
-- `RANK_ICON_API_KEY`
+## Verify after deployment
 
-Only configure a provider after verifying its exact image paths and authentication contract.
+1. Confirm Render `/health` returns `status: ok`.
+2. Confirm Render has both `GAMESKINBO_API_KEY` and `DROPZONE_GATEWAY_TOKEN` configured.
+3. Confirm Vercel has `DROPZONE_DATA_API_URL`, `DROPZONE_GATEWAY_TOKEN` and `DATABASE_URL`.
+4. Submit a known Indian UID with permission to look up its profile.
+5. Confirm `/api/players/UID?region=IND` returns real profile fields.
+6. Use the protected `/api/provider-health?uid=UID&region=IND` endpoint to test Render, GamesKinbo and Neon.
+
+Never commit secrets or paste them into source files or chat.
+
+## Data integrity
+
+- No fabricated player profiles, global rankings or match history.
+- Tracked-player leaderboards are based on actual Neon records.
+- Stale responses are explicitly labelled.
+- Missing upstream fields remain unavailable.
