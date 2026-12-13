@@ -69,10 +69,20 @@ Open http://localhost:3000.
 
 Never commit `.env.local`, database URLs or API keys.
 
+## Live data endpoints
+
+- `GET /api/players/:uid?region=IND` — player profile and provider-supported career stats.
+- `GET /api/leaderboard?region=ind&mode=rank` — India regional leaderboard (community provider; live availability must be verified).
+- `GET /api/leaderboard?region=ind&mode=pass` — India pass leaderboard.
+- `GET /api/provider-health` — upstream health check.
+- `GET /api/assets/:itemId` — server-side Free Fire asset proxy (requires a provider key and an asset-enabled plan).
+
+The leaderboard and asset adapters are newly added and must not be described as production-verified until their upstream responses are tested. No mock ranking entries are included.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [API provider research](docs/DATA-SOURCES.md)
+- [Detailed API and leaderboard study](docs/API-STUDY-2026-12.md)\n- [Free Fire assets and licensing](docs/FREEFIRE-ASSETS.md)\n- [API provider research](docs/DATA-SOURCES.md)
 - [Database design](docs/DATABASE.md)
 - [Neon setup](docs/NEON-SETUP.md)
 - [Vercel deployment](docs/DEPLOYMENT.md)
