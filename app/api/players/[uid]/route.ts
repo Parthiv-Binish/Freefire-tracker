@@ -30,7 +30,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       FROM players WHERE region = ${region.data} AND uid = ${uid.data} LIMIT 1
     `;
     if (cached.length) {
-      staleRecord = cached[0] as typeof staleRecord;
+      staleRecord = {
+        profile_payload: cached[0].profile_payload,
+        stats_payload: cached[0].stats_payload,
+        provider: cached[0].provider,
+        fetched_at: cached[0].fetched_at,
+      };
       const fetchedAt = new Date(String(cached[0].fetched_at));
       if (Date.now() - fetchedAt.getTime() < 10 * 60 * 1000) {
         const stats = cached[0].stats_payload as Record<string, unknown> | null;
@@ -83,6 +88,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     const accountId = basic.accountid ?? basic.accountId;
     if (typeof accountId !== "string" && typeof accountId !== "number") {
       throw new Error("Provider response did not contain a valid player identity.");
+    }
+    if (String(accountId) !== uid.data) {
+      throw new Error("Provider response UID did not match the requested player.");
     }
     const nickname = typeof basic.nickname === "string" ? basic.nickname : null;
     const level = typeof basic.level === "number" ? basic.level : null;
