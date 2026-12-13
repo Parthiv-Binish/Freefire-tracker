@@ -174,3 +174,7 @@
 .tracker-equipment-item span{font:8px var(--mono);color:#85909d;letter-spacing:.1em}
 .tracker-equipment-item.asset-unavailable{display:none}
 @media(max-width:600px){.tracker-equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tracker-equipment-item{min-height:96px}.tracker-equipment-item img{width:52px;height:52px}}
+
+.dz-podium-card>a{font-size:18px;font-weight:800;margin:9px 0 12px;max-width:100%;overflow-wrap:anywhere;text-align:center;position:relative;z-index:1}
+.dz-podium-card>a:hover,.dz-lb-row a:hover{color:var(--accent)}
+.dz-lb-row a{color:#aab4a9}
