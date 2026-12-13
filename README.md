@@ -83,9 +83,9 @@ Requirements: Node.js 20.9+.
 
 - Vercel deployment and GitHub CI are configured.
 - GamesKinbo integration is implemented, but no user API key is configured yet, so real player requests cannot be completed.
-- Neon database integration code and migration are implemented, but no working DATABASE_URL is configured yet.
+- Neon is connected to the Vercel project and the initial schema migration is applied. BR and CS tracked-player API routes both return HTTP 200 with an empty list until real player profiles are stored.
 - The public global India Top-100 sources researched so far are unavailable: FreeFire FWX returned 404, and HL Gaming says its API is paused and India is unavailable.
-- The homepage includes the BR/CS tracked-player leaderboard UI. It will populate after Neon is connected and real profiles are stored.
+- The homepage includes the BR/CS tracked-player leaderboard UI. It will populate after real profiles are stored.
 - No mock leaderboard or match-history data is used.
 
 ## Documentation
