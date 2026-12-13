@@ -27,10 +27,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
 
   if (sql) {
     try {
-      const cached = await sql`
+      const cachedResult = await sql`
         SELECT profile_payload, stats_payload, provider, fetched_at
         FROM players WHERE region = ${region.data} AND uid = ${uid.data} LIMIT 1
       `;
+      const cached = cachedResult as unknown as Array<Record<string, unknown>>;
       if (cached.length) {
         staleRecord = {
           profile_payload: cached[0].profile_payload,
