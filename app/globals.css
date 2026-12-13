@@ -606,3 +606,10 @@ body:before{
 .dz-compare-error{display:flex;align-items:center;gap:10px;margin-top:14px;color:#ff9b78;font-size:12px}
 .dz-spin{animation:spin .8s linear infinite}
 @media(max-width:700px){.dz-compare-form{grid-template-columns:1fr}.dz-compare-form>svg{display:none}.dz-compare-players{grid-template-columns:1fr}.dz-compare-table header,.dz-compare-table>div{grid-template-columns:.8fr 1fr 1fr;padding:12px 10px;gap:7px}.dz-compare-table>div b{font-size:11px}.dz-compare-page{padding-top:28px}}
+
+.dz-player-lookup-form{display:flex;gap:9px;width:min(480px,100%);margin-top:18px}
+.dz-player-lookup-form input{flex:1;min-width:0;padding:13px 14px;background:#080a09;border:1px solid #303a35;color:var(--text)}
+.dz-player-lookup-form button{padding:0 18px;background:var(--accent);border:0;color:#111;font:800 10px var(--mono);cursor:pointer}
+.tracker-rank-box{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.tracker-rank-box img,.tracker-rank-box svg,.tracker-rank-box .dz-rank-fallback{grid-row:1/4}
+@media(max-width:600px){.dz-player-lookup-form{flex-direction:column}.dz-player-lookup-form button{min-height:44px}}
