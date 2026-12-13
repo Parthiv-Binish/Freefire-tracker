@@ -16,12 +16,12 @@ export default function HomePage() {
           </div>
           <div className="search-foot"><ShieldCheck size={13} /> Public lookup · No account required</div>
         </form>
-        <div className="hero-proof"><span><i /> REAL SOURCE DATA</span><span><i /> UID-FIRST SEARCH</span><span><i /> HISTORY FROM FIRST TRACK</span></div>
+        <div className="hero-proof"><span><i /> SOURCE-VERIFIED DATA</span><span><i /> UID-FIRST SEARCH</span><span><i /> HISTORY FROM FIRST TRACK</span></div>
       </div>
       <div className="hero-art" aria-label="DropZone abstract gaming analytics artwork">
         <div className="art-grid" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
         <div className="art-crosshair"><Crosshair size={58} strokeWidth={1} /></div><div className="art-index">DZ / 001</div>
-        <div className="art-caption"><span>PERFORMANCE</span><strong>IS A SIGNAL.</strong></div><div className="art-coordinates">IND / 01<br />LIVE DATA INTERFACE</div>
+        <div className="art-caption"><span>PERFORMANCE</span><strong>IS A SIGNAL.</strong></div><div className="art-coordinates">IND / 01<br />PLAYER DATA INTERFACE</div>
       </div>
     </section>
     <section className="ticker"><div>PLAYER DATA, WITHOUT THE NOISE</div><span>✳</span><div>TRACK YOUR PROGRESSION</div><span>✳</span><div>BUILT FOR THE INDIA SERVER</div><span>✳</span><div>PLAYER DATA, WITHOUT THE NOISE</div></section>
