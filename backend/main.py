@@ -141,7 +141,7 @@ async def player(
                 career = await provider_get(
                     f"{COMMUNITY_BASE}/stats",
                     {"x-api-key": COMMUNITY_KEY, "User-Agent": os.getenv("FF_API_USER_AGENT", "DropZone/1.0")},
-                    {"uid": uid, "region": region.lower()},
+                    {"uid": uid, "region": "ind" if region == "IND" else "br" if region in {"BR", "US"} else "sg"},
                 )
                 result["career"] = career
                 result["career_provider"] = "free_fire_community"
