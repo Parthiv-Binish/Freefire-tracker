@@ -13,7 +13,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en"><body><div className="site-shell">
     <header className="topbar">
       <Link className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></Link>
-      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Tracker</Link><a href="/#features">Features</a><a href="/#about">About</a></nav>
+      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Tracker</Link><Link href="/#features">Features</Link><Link href="/#about">About</Link></nav>
       <div className="topbar-meta"><span className="status-dot" /> INDIA REGION</div>
     </header>
     <main>{children}</main>
