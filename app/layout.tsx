@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "DropZone — Free Fire Player Tracker", template: "%s | DropZone" },
+  description: "Track Free Fire player profiles, ranks and career performance. Independent community analytics for India.",
+  applicationName: "DropZone",
+  openGraph: { title: "DropZone — Free Fire Player Tracker", description: "Your game. Your numbers. Tracked over time.", type: "website" },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body><div className="site-shell">
+    <header className="topbar">
+      <a className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></a>
+      <nav className="nav-links" aria-label="Main navigation"><a href="/">Tracker</a><a href="/#features">Features</a><a href="/#about">About</a></nav>
+      <div className="topbar-meta"><span className="status-dot" /> INDIA REGION</div>
+    </header>
+    <main>{children}</main>
+    <footer className="footer"><a className="footer-brand" href="/">DROPZONE<span>.</span></a><p>Independent community project. Not affiliated with Garena or Free Fire.</p><span>© {new Date().getFullYear()} DropZone</span></footer>
+  </div></body></html>;
+}
