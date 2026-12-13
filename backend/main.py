@@ -137,14 +137,19 @@ async def player(
         if not COMMUNITY_KEY:
             result["career_status"] = "not_configured"
         else:
-            career = await provider_get(
-                f"{COMMUNITY_BASE}/stats",
-                {"x-api-key": COMMUNITY_KEY, "User-Agent": os.getenv("FF_API_USER_AGENT", "DropZone/1.0")},
-                {"uid": uid, "region": region.lower()},
-            )
-            result["career"] = career
-            result["career_provider"] = "free_fire_community"
-            result["career_status"] = "available"
+            try:
+                career = await provider_get(
+                    f"{COMMUNITY_BASE}/stats",
+                    {"x-api-key": COMMUNITY_KEY, "User-Agent": os.getenv("FF_API_USER_AGENT", "DropZone/1.0")},
+                    {"uid": uid, "region": region.lower()},
+                )
+                result["career"] = career
+                result["career_provider"] = "free_fire_community"
+                result["career_status"] = "available"
+            except HTTPException as exc:
+                # Career stats are optional: never make a working profile fail because this provider is unavailable.
+                result["career_status"] = "unavailable"
+                result["career_message"] = exc.detail
 
     _cache[cache_key] = (now + CACHE_TTL, result)
     return result
