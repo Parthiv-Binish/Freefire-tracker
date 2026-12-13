@@ -94,7 +94,7 @@ Not selected. No-key access does not establish stable service, authorization, da
 
 Status: **Research only; not a production dependency.**
 
-## Candidate E — siambhau/FreeFireApi
+## Candidate E — FreeFire FWX community API\n\nDocumentation repository: https://github.com/lucasribeiroxzz/FreeFire-Api-Docs\nHosted API base: https://freefirefwx-beta.squareweb.app\n\nThe documentation describes read-only India leaderboard endpoints:\n- `/api/leaderboard?region=ind`\n- `/api/leaderboard_pass?region=ind`\n- `/api/stats?id=UID&region=REGION&mode=br|cs`\n- `/api/info_player?uid=UID&region=REGION`\n\nThe India leaderboard is now the experimental DropZone leaderboard adapter. Its live availability and data accuracy still require smoke tests; the documentation is not an SLA. The same API also documents account login, tokens and account-mutation endpoints; DropZone must not use those.\n\nStatus: **Experimental leaderboard source; not yet production-verified.**\n\n## Candidate F — siambhau/FreeFireApi
 
 Repository: https://github.com/siambhau/FreeFireApi
 
@@ -131,3 +131,4 @@ Do not use undocumented/private endpoints, account passwords, JWT generation, tr
 - 0xMe upstream: https://github.com/0xMe/FreeFire-Api
 - ravi252 repository: https://github.com/ravi252/Freefireapi
 - siambhau repository: https://github.com/siambhau/FreeFireApi
+\n\n## New research\n\nSee [API and leaderboard study](API-STUDY-2026-12.md) and [Free Fire assets and licensing](FREEFIRE-ASSETS.md) for current provider comparisons, API-key acquisition, quota notes, leaderboard limitations and asset provenance.\n
