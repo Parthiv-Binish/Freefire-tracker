@@ -4,31 +4,28 @@ import { z } from "zod";
 
 export const runtime = "nodejs";
 const idSchema = z.string().regex(/^\d{5,15}$/);
+const CDN_BASE = "https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/";
 
-export async function GET(_request: NextRequest, context: { params: Promise<{ itemId: string }> }) {
-  const limited = enforceRateLimit(_request, "asset-proxy", 60);
+export async function GET(request: NextRequest, context: { params: Promise<{ itemId: string }> }) {
+  const limited = enforceRateLimit(request, "asset-proxy", 60);
   if (limited) return limited;
 
   const { itemId } = await context.params;
   if (!idSchema.safeParse(itemId).success) return NextResponse.json({ error: "Invalid Free Fire item ID." }, { status: 400 });
-  const key = process.env.FF_API_KEY;
-  if (!key) return NextResponse.json({ error: "Free Fire asset API is not configured." }, { status: 503 });
 
-  const url = new URL((process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\/$/, "") + "/image");
-  url.searchParams.set("itemID", itemId);
   try {
-    const response = await fetch(url, {
-      headers: { "x-api-key": key, "User-Agent": process.env.FF_API_USER_AGENT ?? "DropZone/1.0", Accept: "image/png,image/jpeg" },
-      signal: AbortSignal.timeout(10000),
+    const response = await fetch(CDN_BASE + encodeURIComponent(itemId) + ".png", {
+      headers: { Accept: "image/png" },
+      signal: AbortSignal.timeout(8000),
       next: { revalidate: 86400 },
     });
-    if (!response.ok) return NextResponse.json({ error: "Asset not available from the configured provider." }, { status: response.status === 404 ? 404 : 502 });
-    const contentType = response.headers.get("content-type") ?? "image/png";
-    if (!contentType.startsWith("image/")) return NextResponse.json({ error: "Asset provider returned a non-image response." }, { status: 502 });
-    return new NextResponse(await response.arrayBuffer(), {
-      headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=86400, s-maxage=604800", "X-Content-Type-Options": "nosniff" },
-    });
+    if (!response.ok) return NextResponse.json({ error: "This item icon is not available in the community asset library." }, { status: response.status === 404 ? 404 : 502 });
+    const contentType = response.headers.get("content-type")?.split(";")[0].trim();
+    if (contentType !== "image/png") return NextResponse.json({ error: "Asset CDN returned an unsupported response." }, { status: 502 });
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength === 0 || bytes.byteLength > 2000000) return NextResponse.json({ error: "Asset image is empty or too large." }, { status: 502 });
+    return new NextResponse(bytes, { headers: { "Content-Type": "image/png", "Content-Length": String(bytes.byteLength), "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000", "X-Content-Type-Options": "nosniff" } });
   } catch {
-    return NextResponse.json({ error: "Asset provider is unreachable." }, { status: 502 });
+    return NextResponse.json({ error: "Community asset CDN is temporarily unreachable." }, { status: 502 });
   }
 }
