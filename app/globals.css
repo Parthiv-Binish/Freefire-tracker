@@ -178,3 +178,11 @@
 .dz-podium-card>a{font-size:18px;font-weight:800;margin:9px 0 12px;max-width:100%;overflow-wrap:anywhere;text-align:center;position:relative;z-index:1}
 .dz-podium-card>a:hover,.dz-lb-row a:hover{color:var(--accent)}
 .dz-lb-row a{color:#aab4a9}
+
+.graphic-center{display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.graphic-center img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 8px 16px #0009)}
+.graphic-center span{font:7px var(--mono);letter-spacing:.2em;color:#ffd0a2}
+.graphic-item{position:absolute;z-index:2;width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 12px 18px #000b)}
+.graphic-item-a{left:14%;top:31%;transform:rotate(-13deg)}
+.graphic-item-b{right:13%;top:30%;width:96px;height:96px;transform:rotate(14deg)}
+@media(max-width:600px){.graphic-item{width:58px;height:58px}.graphic-item-b{width:76px;height:76px}}
