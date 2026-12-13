@@ -9,7 +9,7 @@ const regionSchema = z.enum(["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "R
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 async function getJson(url: URL, extraHeaders: Record<string, string> = {}) {
-  const response = await fetch(url, { headers: { Accept: "application/json", ...extraHeaders }, signal: AbortSignal.timeout(15000), cache: "no-store" });
+  const response = await fetch(url, { headers: { Accept: "application/json", ...extraHeaders }, signal: AbortSignal.timeout(15000), next: { revalidate: 600 } });
   if (!response.ok) {
     const detail = await response.json().catch(() => null) as Record<string, unknown> | null;
     throw new Error(typeof detail?.error === "string" ? detail.error : "Provider returned HTTP " + response.status);
@@ -216,8 +216,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       statsUrl.searchParams.set("region", apiRegion);
       statsUrl.searchParams.set("uid", uid.data);
       const responses = await Promise.all([
-        fetch(infoUrl, { headers, signal: AbortSignal.timeout(15000), cache: "no-store" }),
-        fetch(statsUrl, { headers, signal: AbortSignal.timeout(15000), cache: "no-store" }),
+        fetch(infoUrl, { headers, signal: AbortSignal.timeout(15000), next: { revalidate: 600 } }),
+        fetch(statsUrl, { headers, signal: AbortSignal.timeout(15000), next: { revalidate: 600 } }),
       ]);
       if (!responses[0].ok || !responses[1].ok) throw new Error("Free Fire Community API request failed.");
       profile = await responses[0].json() as Record<string, unknown>;
