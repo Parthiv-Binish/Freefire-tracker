@@ -23,12 +23,14 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   if (!process.env.DATABASE_URL) return json({ error: "Neon database is not configured. Add DATABASE_URL to the server environment." }, 503);
 
   const sql = neon(process.env.DATABASE_URL);
+  let staleRecord: { profile_payload: unknown; stats_payload: unknown; provider: unknown; fetched_at: unknown } | null = null;
   try {
     const cached = await sql`
       SELECT profile_payload, stats_payload, provider, fetched_at
       FROM players WHERE region = ${region.data} AND uid = ${uid.data} LIMIT 1
     `;
     if (cached.length) {
+      staleRecord = cached[0] as typeof staleRecord;
       const fetchedAt = new Date(String(cached[0].fetched_at));
       if (Date.now() - fetchedAt.getTime() < 10 * 60 * 1000) {
         const stats = cached[0].stats_payload as Record<string, unknown> | null;
@@ -78,6 +80,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     }
 
     const basic = (profile.basicinfo ?? profile.basicInfo ?? profile) as Record<string, unknown>;
+    const accountId = basic.accountid ?? basic.accountId;
+    if (typeof accountId !== "string" && typeof accountId !== "number") {
+      throw new Error("Provider response did not contain a valid player identity.");
+    }
     const nickname = typeof basic.nickname === "string" ? basic.nickname : null;
     const level = typeof basic.level === "number" ? basic.level : null;
     const guild = (profile.clanbasicinfo ?? profile.clanBasicInfo) as Record<string, unknown> | undefined;
@@ -101,6 +107,20 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown provider or database error";
     console.error("DropZone lookup failed:", message);
+    if (staleRecord) {
+      const stats = staleRecord.stats_payload as Record<string, unknown> | null;
+      return json({
+        success: true,
+        provider: staleRecord.provider,
+        fetchedAt: new Date(String(staleRecord.fetched_at)).toISOString(),
+        cached: true,
+        stale: true,
+        warning: "The provider is unavailable. Showing the last stored response.",
+        profile: staleRecord.profile_payload,
+        br: stats?.br ?? null,
+        cs: stats?.cs ?? null,
+      });
+    }
     return json({ error: "Player data is temporarily unavailable.", message }, 502);
   }
 }
