@@ -3,10 +3,11 @@ from __future__ import annotations
 import os
 import re
 import time
+import hmac
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 APP_VERSION = "0.1.0"
@@ -14,6 +15,7 @@ GAMESKINBO_BASE = os.getenv("GAMESKINBO_API_BASE_URL", "https://api.gameskinbo.c
 GAMESKINBO_KEY = os.getenv("GAMESKINBO_API_KEY", "").strip()
 COMMUNITY_BASE = os.getenv("FF_API_BASE_URL", "https://developers.freefirecommunity.com/api/v1").rstrip("/")
 COMMUNITY_KEY = os.getenv("FF_API_KEY", "").strip()
+GATEWAY_TOKEN = os.getenv("DROPZONE_GATEWAY_TOKEN", "").strip()
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv("ALLOWED_ORIGINS", "https://dropzone-freefire-tracker.vercel.app").split(",")
@@ -26,7 +28,10 @@ _region_re = re.compile(r"^[A-Za-z]{2,5}$")
 app = FastAPI(
     title="DropZone Data API",
     version=APP_VERSION,
-    description="Server-side Free Fire provider gateway. No Garena passwords or private game tokens are collected.",
+    description="Private server-side Free Fire provider gateway.",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -81,7 +86,7 @@ async def provider_get(url: str, headers: dict[str, str], params: dict[str, str]
 
 @app.get("/")
 async def root() -> dict[str, str]:
-    return {"name": "DropZone Data API", "status": "ok", "docs": "/docs"}
+    return {"name": "DropZone Data API", "status": "ok"}
 
 
 @app.get("/health")
@@ -89,11 +94,7 @@ async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "version": APP_VERSION,
-        "providers": {
-            "gameskinbo": {"configured": bool(GAMESKINBO_KEY)},
-            "free_fire_community": {"configured": bool(COMMUNITY_KEY)},
-        },
-        "cache": {"entries": len(_cache), "ttl_seconds": CACHE_TTL},
+
     }
 
 
@@ -102,7 +103,13 @@ async def player(
     uid: str,
     region: str = Query(default="IND", min_length=2, max_length=5),
     include_career: bool = Query(default=False),
+    authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
+    if not GATEWAY_TOKEN:
+        raise HTTPException(status_code=503, detail="Gateway authentication is not configured.")
+    supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    if not supplied or not hmac.compare_digest(supplied, GATEWAY_TOKEN):
+        raise HTTPException(status_code=401, detail="Unauthorized.")
     uid, region = validate_identity(uid, region)
     cache_key = f"{region}:{uid}:{int(include_career)}"
     cached = _cache.get(cache_key)
