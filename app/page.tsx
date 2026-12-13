@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Activity, ArrowRight, BarChart3, Crosshair, Search, ShieldCheck, Swords, Trophy, Users } from "lucide-react";
+import Leaderboard from "@/components/Leaderboard";
 
 export default function HomePage() {
   return <div className="home-tracker">
@@ -18,6 +19,7 @@ export default function HomePage() {
       </div>
       <div className="home-hero-graphic" aria-hidden="true"><div className="graphic-ring ring-a" /><div className="graphic-ring ring-b" /><div className="graphic-center"><Crosshair size={58} strokeWidth={1.1} /></div><span className="graphic-code">DZ / PLAYER INTELLIGENCE</span><span className="graphic-coord">IND<br />01—FF</span><div className="graphic-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div></div>
     </section>
+    <Leaderboard />
     <section className="home-feature-strip"><div><Activity size={17} /><span>PLAYER OVERVIEW</span></div><div><BarChart3 size={17} /><span>CAREER ANALYTICS</span></div><div><Swords size={17} /><span>BR & CS MODES</span></div><div><Trophy size={17} /><span>RANK DETAILS</span></div></section>
     <section id="features" className="home-content">
       <div className="home-section-title"><div><span className="home-section-kicker">DROPZONE TRACKER</span><h2>Everything about<br />your <span>performance.</span></h2></div><p>Inspired by competitive game trackers, built around Free Fire player data. Search by UID to open a detailed player dashboard.</p></div>
