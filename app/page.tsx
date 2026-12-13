@@ -7,8 +7,8 @@ export default function HomePage() {
     <section id="top" className="home-hero">
       <div className="home-hero-inner">
         <div className="home-kicker"><span className="live-pulse" /> FREE FIRE PLAYER TRACKER <span className="home-region">INDIA / IND</span></div>
-        <h1>YOUR GAME.<br /><span>YOUR NUMBERS.</span></h1>
-        <p>Look up a Free Fire player and explore their public profile, ranks and career performance.</p>
+        <h1>TRACK YOUR<br /><span>FREE FIRE RANK.</span></h1>
+        <p>BR and CS rank, player profile, progress and tracked-player leaderboard. Real data from your UID—no sample stats.</p>
         <form action="/player" method="get" className="home-search">
           <Search size={20} />
           <input name="uid" inputMode="numeric" pattern="[0-9]{5,15}" minLength={5} maxLength={15} placeholder="Enter your Free Fire UID" aria-label="Free Fire player UID" required />
