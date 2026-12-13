@@ -32,7 +32,12 @@ function fmt(value: unknown): string {
   if (n !== undefined) return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   return typeof value === "string" ? value : "—";
 }
-function dateFmt(value: unknown): string {\n  const timestamp = num(value);\n  if (timestamp !== undefined) return new Date(timestamp > 1000000000000 ? timestamp : timestamp * 1000).toLocaleDateString("en-IN");\n  return typeof value === "string" ? value : "—";\n}\nfunction pct(value: number | undefined): string {
+function dateFmt(value: unknown): string {
+  const timestamp = num(value);
+  if (timestamp !== undefined) return new Date(timestamp > 1000000000000 ? timestamp : timestamp * 1000).toLocaleDateString("en-IN");
+  return typeof value === "string" ? value : "—";
+}
+function pct(value: number | undefined): string {
   return value === undefined ? "—" : value.toFixed(1) + "%";
 }
 function brRankName(points: number | undefined): string | undefined {
