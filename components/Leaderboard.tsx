@@ -46,11 +46,11 @@ export default function Leaderboard() {
       <div><span className="dz-eyebrow">THE COMPETITIVE SCENE / LIVE DATA</span><h2>TOP <em>PLAYERS.</em></h2><p>DropZone tracked players ranked by their latest stored BR or CS rank points. Not the official global Top 100.</p></div>
       <div className="dz-lb-controls">
         <label><span>REGION</span><select value={region} onChange={e => setRegion(e.target.value)}><option value="ind">INDIA</option><option value="br">BRAZIL</option></select></label>
-        <div className="dz-mode-switch"><button className={mode === "rank" ? "selected" : ""} onClick={() => setMode("br")}>BATTLE ROYALE</button><button className={mode === "pass" ? "selected" : ""} onClick={() => setMode("cs")}>CLASH SQUAD</button></div>
+        <div className="dz-mode-switch"><button className={mode === "br" ? "selected" : ""} onClick={() => setMode("br")}>BATTLE ROYALE</button><button className={mode === "cs" ? "selected" : ""} onClick={() => setMode("cs")}>CLASH SQUAD</button></div>
       </div>
     </div>
     {loading ? <div className="dz-lb-state"><div className="dz-spinner"/><span>FETCHING REGIONAL RANKINGS</span></div> : payload?.success && entries.length ? <>
-      <div className="dz-lb-status"><span><i/> PROVIDER ONLINE</span><span>{payload.source}</span><span>{payload.region} / {mode.toUpperCase()}</span><span>{payload.latencyMs} MS</span><button onClick={() => void load()} aria-label="Refresh leaderboard"><RefreshCw size={13}/></button></div>
+      <div className="dz-lb-status"><span><i/> TRACKED DATA</span><span>{payload.source}</span><span>{payload.region} / {mode.toUpperCase()}</span><button onClick={() => void load()} aria-label="Refresh leaderboard"><RefreshCw size={13}/></button></div>
       <div className="dz-podium">
         {topThree.map((entry, index) => <article className={"dz-podium-card place-" + (index + 1)} key={String(value(entry, "playerId", "player_id", "nickname"))}>
           <div className="dz-podium-crown">{index === 0 ? <Crown size={20}/> : <Trophy size={17}/>}</div>
@@ -71,7 +71,7 @@ export default function Leaderboard() {
           <span>{display(value(entry, "region"))}</span>
         </div>)}
       </div>
-      <p className="dz-lb-footnote">This list contains only accounts DropZone has successfully tracked; it is not a global Garena leaderboard. Provider timestamp: {payload.updatedAt ? new Date(payload.updatedAt).toLocaleString("en-IN") : "not supplied by source"}. This is a third-party community feed, not an official Garena ranking. Data may be unavailable or delayed.</p>
+      <p className="dz-lb-footnote">This list contains only accounts DropZone has successfully tracked; it is not a global Garena leaderboard. Points are taken from the latest stored public profile response.</p>
     </> : payload?.success && entries.length === 0 ? <div className="dz-lb-error"><Trophy size={25}/><strong>No tracked players yet</strong><p>Look up a player UID to add a verified profile to DropZone. Rankings will appear here after the database is connected and players have been tracked.</p></div> : <div className="dz-lb-error"><ShieldAlert size={25}/><strong>Leaderboard data unavailable</strong><p>{payload?.error ?? "The provider returned no ranking entries."}</p><small>We will not replace missing rankings with sample players.</small><button onClick={() => void load()}><RefreshCw size={13}/> RETRY</button></div>}
     <a className="dz-lb-more" href="https://github.com/Parthiv-Binish/Freefire-tracker/blob/main/docs/API-STUDY-2026-12.md" target="_blank" rel="noreferrer">LEADERBOARD DATA NOTES <ArrowUpRight size={14}/></a>
   </section>;
