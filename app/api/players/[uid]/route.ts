@@ -54,7 +54,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   }
 
   try {
-    const provider = process.env.FF_PROVIDER ?? (process.env.FF_API_KEY ? "community" : "freefireinfo");
+    const provider = process.env.FF_PROVIDER || (process.env.FF_API_KEY ? "community" : "freefireinfo");
     let profile: Record<string, unknown>;
     let br: Record<string, unknown>;
     let cs: Record<string, unknown> | null = null;
