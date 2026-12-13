@@ -1,0 +1,50 @@
+# Vercel deployment
+
+## Before deployment
+
+1. Create a dedicated Neon project named `dropzone`.
+2. Apply `database/migrations/0001_initial.sql`.
+3. Copy the pooled Neon connection string.
+4. Validate the selected Free Fire provider against real Indian UIDs.
+5. Confirm provider caching, storage and public-display terms.
+
+See [Neon setup](NEON-SETUP.md) and [data-source research](DATA-SOURCES.md).
+
+## Deploy
+
+1. Import `Parthiv-Binish/Freefire-tracker` into Vercel.
+2. Select the Next.js framework preset.
+3. Use the repository root as the project root.
+4. Add the environment variables below to Preview and Production.
+5. Deploy.
+
+## Environment variables
+
+Required:
+- `DATABASE_URL`: Neon pooled connection string.
+
+For the experimental GitHub-discovered provider:
+- `FF_PROVIDER=freefireinfo`
+- `FF_FREEFIREINFO_BASE_URL=https://freefireinfo-zy9l.onrender.com`
+
+For the documented provider:
+- `FF_PROVIDER=community`
+- `FF_API_BASE_URL=https://developers.freefirecommunity.com/api/v1`
+- `FF_API_KEY`
+- `FF_API_USER_AGENT`
+
+Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git.
+
+## Verification after deploy
+
+- Open the homepage and confirm responsive layout.
+- Submit a known Indian UID with permission to look up the profile.
+- Confirm profile and supported stats come from the provider response.
+- Confirm the response is stored in Neon.
+- Repeat the lookup within ten minutes and confirm the database cache is used.
+- Temporarily make the provider unavailable in a test environment and verify stale data is clearly labelled.
+- Check Vercel logs for errors without logging API keys or full player payloads.
+
+## Hosting note
+
+Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes a commercial service, review Vercel's current plan terms and select hosting that permits the intended use.
