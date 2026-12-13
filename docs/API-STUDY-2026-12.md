@@ -21,7 +21,7 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 | FreeFire FWX community API | Yes: /api/info_player | Yes: /api/stats (BR/CS) | Yes: /api/leaderboard?region=ind and pass leaderboard | Docs list India for leaderboard; verify other endpoints individually | Public documented endpoint; no reliable quota/SLA found | Experimental leaderboard source |
 | PRINCE-LKTEAM Free-Fire-API | Yes: /api/v1/player-profile | Yes: /api/v1/player-stats (BR/CS) | Not documented | Advertises IND | Public Render host; availability uncertain | Experimental profile fallback |
 | HL Gaming Top-100 API | Yes: ranked entries | Not a general player history API | BR/CS Top 100 | **India unavailable** in documentation | Free tier listed as 25 calls/day | Rejected for India; page also says API paused |
-| NFTOKEN API | Basic profile / ban check | Not established | No documented leaderboard | Auto-detect claimed | No key claimed | Not a full tracker source |
+| NFTOKEN API | Full profile (rank, guild, likes, outfit) | Not documented | No documented leaderboard | IND listed | No key | Temporary profile-only fallback; reverse-engineered and no SLA |
 | Free Fire Community GitHub forks | Varies | Varies | Varies | Varies | Mixed | Inspect source, terms and maintainer activity before use |
 
 ### 1. Free Fire Community API — preferred profile provider
@@ -70,7 +70,7 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 
 **Status:** The DropZone server adapter has been added for the documented regional rank/pass endpoints. It must still pass a live India response check before the leaderboard can be marked operational.
 
-### 3. HL Gaming Official Top-100 API — not suitable for India right now
+### 3. NFTOKEN — no-key profile fallback\n\n- Repo/docs: https://github.com/ravi252/Freefireapi\n- Base: https://api2.nftoken.info\n- `GET /player-info?uid=UID` or `GET /get?uid=UID&region=IND`\n- The documentation claims no API key is required and returns rank points, account level, likes, guild and equipped outfit IDs.\n- It does not document BR/CS career statistics or a leaderboard endpoint.\n- It is a community-maintained reverse-engineered API with no published SLA or official Garena endorsement.\n- DropZone now has a profile-only adapter as the no-key fallback. Live endpoint verification is still pending.\n\n### 4. HL Gaming Official Top-100 API — not suitable for India right now
 
 - Docs: https://www.hlgamingofficial.com/p/free-fire-leaderboard-api.html
 - Requires a Developer UID and API key.
@@ -78,7 +78,7 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 - The same page states the API is paused and that the India (IND) region is currently unavailable.
 - Therefore it is not selected for DropZone India.
 
-### 4. PRINCE-LKTEAM API — experimental fallback
+### 5. PRINCE-LKTEAM API — experimental fallback
 
 - Repo: https://github.com/PRINCE-LKTEAM/Free-Fire-API
 - Hosted base: https://freefireinfo-zy9l.onrender.com
@@ -114,3 +114,10 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 3. Confirm provider terms for public display, caching and persistence.
 4. Connect the dedicated Neon database before promising durable history.
 5. Add automated smoke tests for healthy, empty, invalid and provider-down responses.
+
+
+## Providers deliberately rejected
+
+- **FreeFire FWX beta host:** the DropZone production backend was tested on 13 December 2026. The documented India leaderboard endpoint returned HTTP 404 with `APP_NOT_FOUND`; it is not a working source and must not be used for live rankings.
+- **WalkerZ hosted API:** its public source code shows the leaderboard handler creates game-server JWTs using UID/password account credentials and a separate JWT service. It is a reverse-engineered token-pool design, not a clean public data API; DropZone will not depend on it or ask users for their game credentials.
+- **SiamBhau FreeFireApi:** the README describes a free-key workflow, but its documented base URL is plain HTTP and its service includes account login, token extraction, email binding and account mutation endpoints. Do not send keys or user credentials over that HTTP base. It is not selected.
