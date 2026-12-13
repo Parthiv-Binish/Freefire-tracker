@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         )
         SELECT ROW_NUMBER() OVER (ORDER BY points DESC, uid ASC) AS position,
           uid AS player_id, region, nickname, level, points, rank_code, avatar_id, provider
-        FROM ranked ORDER BY points DESC, uid ASC LIMIT 100
+        FROM ranked WHERE points IS NOT NULL ORDER BY points DESC, uid ASC LIMIT 100
       `
       : await sql`
         WITH ranked AS (
