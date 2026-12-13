@@ -6,24 +6,26 @@ import { z } from "zod";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const uidSchema = z.string().regex(/^\d{5,15}$/);
+const uidSchema = z.string().regex(/^\\d{5,15}$/);
+const regions = ["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "RU", "TH", "TW", "VN", "CIS"];
 
 export async function GET(request: NextRequest) {
   if (!adminAuthorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   const limited = enforceRateLimit(request, "provider-health", 5);
   if (limited) return limited;
 
-  const provider = process.env.FF_PROVIDER || "gameskinbo";
   const uid = uidSchema.safeParse(request.nextUrl.searchParams.get("uid") ?? "");
   const region = (request.nextUrl.searchParams.get("region") ?? "IND").toUpperCase();
+  const base = process.env.DROPZONE_DATA_API_URL;
+  const token = process.env.DROPZONE_GATEWAY_TOKEN;
   const database: Record<string, unknown> = {
     name: "Neon Postgres",
     configured: Boolean(process.env.DATABASE_URL),
     reachable: false,
   };
   const profile: Record<string, unknown> = {
-    name: provider === "gameskinbo" ? "GamesKinbo Free Fire Info API" : "Free Fire Community API",
-    configured: provider === "gameskinbo" ? Boolean(process.env.GAMESKINBO_API_KEY) : Boolean(process.env.FF_API_KEY),
+    name: "GamesKinbo via Render FastAPI",
+    configured: Boolean(base && token),
     tested: false,
     reachable: false,
     message: "Provide a real UID to run a live upstream test.",
@@ -39,38 +41,37 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  if (!profile.configured) {
-    profile.message = provider === "gameskinbo"
-      ? "GAMESKINBO_API_KEY is missing. Create a free key at https://api.gameskinbo.com/login."
-      : "FF_API_KEY is missing. Create a key in the Free Fire Community developer dashboard.";
-  } else if (uid.success && ["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "RU", "TH", "TW", "VN", "CIS"].includes(region)) {
+  if (!base || !token) {
+    profile.message = "DROPZONE_DATA_API_URL or DROPZONE_GATEWAY_TOKEN is missing in Vercel.";
+  } else if (uid.success && regions.includes(region)) {
     try {
-      const headers = provider === "gameskinbo"
-        ? { "x-api-key": process.env.GAMESKINBO_API_KEY as string, "User-Agent": "DropZone/1.0", Accept: "application/json" }
-        : { "x-api-key": process.env.FF_API_KEY as string, "User-Agent": process.env.FF_API_USER_AGENT ?? "DropZone/1.0", Accept: "application/json" };
-      let url: URL;
-      if (provider === "gameskinbo") {
-        url = new URL((process.env.GAMESKINBO_API_BASE_URL ?? "https://api.gameskinbo.com").replace(/\/$/, "") + "/ff-info/get");
-        url.searchParams.set("uid", uid.data);
-        url.searchParams.set("region", region);
-      } else {
-        const apiRegion = region === "IND" ? "ind" : region === "BR" || region === "US" ? "br" : "sg";
-        url = new URL((process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\/$/, "") + "/info");
-        url.searchParams.set("uid", uid.data);
-        url.searchParams.set("region", apiRegion);
-      }
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(15000), cache: "no-store" });
+      const url = new URL("/v1/player/" + encodeURIComponent(uid.data), base);
+      url.searchParams.set("region", region);
+      const response = await fetch(url, {
+        headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+        signal: AbortSignal.timeout(18000),
+        cache: "no-store",
+      });
       const payload = await response.json().catch(() => null) as Record<string, unknown> | null;
+      const upstreamProfile = payload?.profile as Record<string, unknown> | undefined;
       profile.tested = true;
-      profile.reachable = response.ok && Boolean(payload?.AccountInfo || payload?.basicInfo);
+      profile.reachable = response.ok && Boolean(upstreamProfile?.AccountInfo);
       profile.httpStatus = response.status;
       profile.uid = uid.data;
-      if (!profile.reachable) profile.message = typeof payload?.error === "string" ? payload.error : "Provider did not return a valid player profile.";
-      else profile.message = "Live profile endpoint responded successfully for the supplied UID.";
+      if (!profile.reachable) {
+        const detail = typeof payload?.detail === "string" ? payload.detail : typeof payload?.error === "string" ? payload.error : "Render did not return a valid GamesKinbo player profile.";
+        profile.message = detail;
+      } else {
+        profile.message = "Render gateway and GamesKinbo returned a live player profile.";
+      }
     } catch (error) {
       profile.tested = true;
-      profile.message = error instanceof Error ? error.message : "Live provider test failed.";
+      profile.message = error instanceof Error ? error.message : "Render provider test failed.";
     }
+  } else if (!uid.success) {
+    profile.message = "Provide a valid 5–15 digit UID.";
+  } else {
+    profile.message = "Unsupported region.";
   }
 
   const trackedLeaderboard = {
@@ -79,7 +80,7 @@ export async function GET(request: NextRequest) {
   };
   const globalLeaderboard = {
     available: false,
-    message: "No verified live India global Top-100 endpoint is currently available. HL Gaming documents its API as paused and India as unavailable.",
+    message: "No verified live India global Top-100 endpoint is currently available.",
   };
 
   return NextResponse.json({
