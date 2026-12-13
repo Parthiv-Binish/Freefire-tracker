@@ -613,3 +613,75 @@ body:before{
 .tracker-rank-box{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
 .tracker-rank-box img,.tracker-rank-box svg,.tracker-rank-box .dz-rank-fallback{grid-row:1/4}
 @media(max-width:600px){.dz-player-lookup-form{flex-direction:column}.dz-player-lookup-form button{min-height:44px}}
+
+
+/* DropZone visual reference: charcoal panels, gold accent, angular cuts */
+:root{--bg:#0a0a0b;--panel:#141416;--panel2:#202023;--line:#303035;--text:#eceef1;--muted:#959ca6;--accent:#ffba00;--accent2:#ffcf55;--mono:'Chakra Petch',sans-serif;--sans:'Inter',system-ui,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+body{background:#0a0a0b;color:#eceef1;font:14px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.topbar{height:auto;min-height:60px;background:#000;border-bottom:3px solid #ffba00;padding:8px max(4vw,18px);gap:20px}
+.brand-mark{border-color:#ffba00;color:#ffba00}.brand-name{font:700 20px 'Chakra Petch',sans-serif;letter-spacing:.02em;color:#ffba00}.brand-dot{color:#ffba00}
+.nav-links{gap:22px;font:700 12px 'Chakra Petch',sans-serif;color:#959ca6}.nav-links a{padding:8px 0}.nav-links a:hover{color:#ffba00}
+.topbar-meta{font-size:9px;color:#959ca6;white-space:nowrap}.status-dot{background:#ffba00;box-shadow:0 0 10px #ffba0088}
+.topbar-search{display:flex;align-items:center;gap:6px;margin-left:auto}.topbar-search input{width:160px;min-width:0;background:#141416;border:1px solid #303035;border-radius:4px;color:#eceef1;padding:8px 10px;font:12px Inter,sans-serif}.topbar-search button{background:#ffba00;color:#090909;border:0;border-radius:4px;padding:9px 12px;font:700 10px 'Chakra Petch',sans-serif;cursor:pointer}
+.home-tracker{background:#0a0a0b;color:#eceef1}
+.home-hero{min-height:520px;max-width:1080px;padding:70px 0 58px;grid-template-columns:1.1fr .9fr;gap:32px}
+.home-hero:before{background:#ffba0017;filter:blur(100px)}
+.home-kicker,.home-section-kicker{font:600 10px 'Chakra Petch',sans-serif;letter-spacing:.13em;color:#959ca6}
+.live-pulse{background:#ffba00;box-shadow:0 0 12px #ffba0088}
+.home-region{border-color:#303035;color:#ffba00}
+.home-hero h1{font:700 clamp(42px,6vw,72px)/.98 'Chakra Petch',sans-serif;letter-spacing:-.045em;margin:22px 0 15px}
+.home-hero h1 span{color:#ffba00}
+.home-hero-inner>p{color:#a5a7ae;font-size:14px;line-height:1.8}
+.home-search{background:#141416;border:1px solid #303035;box-shadow:none;padding:7px 7px 7px 14px;gap:10px}
+.home-search>svg{color:#959ca6}.home-search input{font:13px Inter,sans-serif}
+.home-search button{background:#ffba00;color:#090909;font:700 11px 'Chakra Petch',sans-serif;border-radius:3px}
+.home-search button:hover{background:#ffd04a}
+.home-search-note{color:#959ca6}.home-search-note svg{color:#ffba00}
+.home-hero-graphic{background:radial-gradient(circle at 50% 40%,#3a2b00,#141416 68%);border:1px solid #303035;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.graphic-ring{border-color:#ffba0050}.graphic-center{border-color:#ffba00;color:#ffba00}.graphic-code,.graphic-coord{color:#b39a58}
+.home-feature-strip{border-top:1px solid #303035;border-bottom:1px solid #303035;background:#111113}
+.home-feature-strip>div{color:#959ca6}.home-feature-strip svg{color:#ffba00}
+.home-content{max-width:1080px}.home-section-title h2,.home-bottom-cta h2{font:700 clamp(34px,4.8vw,54px)/1.05 'Chakra Petch',sans-serif;letter-spacing:-.03em}
+.home-section-title h2 span,.home-bottom-cta h2 span{color:#ffba00}
+.home-section-title>p,.home-feature-grid article p,.home-integrity>p{color:#959ca6}
+.home-feature-grid article{background:#141416;border:1px solid #303035;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.home-feature-icon{color:#ffba00}.home-feature-grid article>span{color:#b39a58;font-family:'Chakra Petch',sans-serif}
+.home-feature-grid article h3,.home-integrity h3{font-family:'Chakra Petch',sans-serif}
+.home-integrity{border-color:#303035;background:linear-gradient(100deg,#3a2b00,#141416 45%)}.home-integrity h3 span{color:#ffba00}
+.home-bottom-cta{border-color:#303035}
+.dz-leaderboard,.dz-page-intro,.dz-ranks-page,.dz-about-page,.dz-compare-page,.tracker-wrap{color:#eceef1}
+.dz-page-intro h1{font:700 clamp(42px,6vw,72px)/.98 'Chakra Petch',sans-serif;letter-spacing:-.035em}
+.dz-page-intro h1 span{color:#ffba00}
+.dz-page-intro .home-section-kicker{color:#b39a58}
+.back-link{color:#959ca6;font-family:'Chakra Petch',sans-serif}.back-link:hover{color:#ffba00}
+.dz-rank-card,.dz-about-grid article,.dz-about-provider,.dz-compare-players article,.dz-compare-empty,.dz-compare-error,.dz-compare-table,.dz-compare-form{background:#141416;border-color:#303035;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.dz-rank-card h2,.dz-about-grid h2,.dz-about-provider h2,.dz-compare-players h2{font-family:'Chakra Petch',sans-serif}
+.dz-rank-card h2{color:#ffba00}.dz-rank-card small,.dz-about-grid article>span{color:#b39a58}
+.dz-rank-art{color:#ffba00}.dz-rank-note,.dz-about-disclaimer{color:#959ca6}
+.dz-about-grid article>svg{color:#ffba00}.dz-about-provider{background:linear-gradient(100deg,#3a2b00,#141416 55%)}
+.dz-about-provider a{background:#ffba00;color:#090909}
+.dz-compare-form input,.dz-player-lookup-form input{background:#0a0a0b;border-color:#303035;color:#eceef1}
+.dz-compare-form button,.dz-player-lookup-form button{background:#ffba00;color:#090909}
+.dz-compare-table header{color:#ffba00}.dz-compare-table>div{border-color:#303035}
+.tracker-wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 80px}
+.tracker-loading,.tracker-empty,.tracker-error,.tracker-history,.tracker-mode-card,.tracker-stat,.tracker-player-hero,.tracker-equipment-item,.tracker-detail-card,.tracker-history-chart{background:#141416;border-color:#303035}
+.tracker-loading,.tracker-empty,.tracker-error{color:#eceef1}
+.tracker-loading>svg,.tracker-section-head svg,.tracker-kicker,.tracker-mode-title,.tracker-detail-card>span{color:#ffba00}
+.tracker-player-hero{clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);background:linear-gradient(100deg,#3a2b00,#141416 52%)}
+.tracker-avatar{border-color:#ffba00;background:#202023;color:#ffba00}
+.tracker-player-main h1{font-family:'Chakra Petch',sans-serif}
+.tracker-stat{border-color:#303035;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.tracker-stat>strong,.tracker-history-summary strong{color:#ffba00}
+.tracker-stat-top,.tracker-stat small,.tracker-player-meta,.tracker-data-line,.tracker-disclaimer,.tracker-profile-footer{color:#959ca6}
+.tracker-tabs button[aria-pressed="true"],.tracker-tabs button.active{background:#ffba00;color:#090909}
+.tracker-mode-card{border-color:#303035}.tracker-mode-title{color:#ffba00}
+.tracker-history-chart{background:#111113;border-color:#303035}
+.tracker-chart-gridline{stroke:#303035}.tracker-chart-line{stroke:#ffba00}
+.tracker-history-dates,.tracker-mode-footer,.tracker-detail-card small,.tracker-detail-card p{color:#959ca6}
+.tracker-refresh{background:#ffba00;color:#090909}
+.tracker-equipment-item{border-color:#303035;background:#202023}
+.tracker-equipment-item span{color:#959ca6}
+.footer{border-color:#303035;color:#959ca6}.footer-brand{font-family:'Chakra Petch',sans-serif}.footer-brand span{color:#ffba00}
+@media(max-width:850px){.home-hero{grid-template-columns:1fr;gap:28px}.topbar{flex-wrap:wrap}.topbar-search{order:3;width:100%;margin:0}.topbar-search input{flex:1;width:auto}}
+@media(max-width:600px){.topbar{gap:12px}.nav-links{display:flex;overflow-x:auto;width:100%;order:2;gap:17px}.nav-links a{white-space:nowrap}.topbar-meta{display:none}.topbar-search{order:3}.home-hero{padding:48px 0}.home-hero-graphic{height:260px}.home-search{clip-path:none}.home-search button{clip-path:none}.dz-page-intro{width:90vw}.tracker-player-hero{clip-path:none}}
