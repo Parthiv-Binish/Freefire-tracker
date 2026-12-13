@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { adminAuthorized, enforceRateLimit } from "../../../lib/api-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
