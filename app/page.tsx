@@ -17,7 +17,7 @@ export default function HomePage() {
         </form>
         <div className="home-search-note"><ShieldCheck size={13} /> No login required · Public profile lookup · No invented stats</div>
       </div>
-      <div className="home-hero-graphic" aria-hidden="true"><div className="graphic-ring ring-a" /><div className="graphic-ring ring-b" /><div className="graphic-center"><Crosshair size={58} strokeWidth={1.1} /></div><span className="graphic-code">DZ / PLAYER INTELLIGENCE</span><span className="graphic-coord">IND<br />01—FF</span><div className="graphic-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div></div>
+      <div className="home-hero-graphic" aria-hidden="true"><div className="graphic-ring ring-a" /><div className="graphic-ring ring-b" /><div className="graphic-center"><img src="https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/102000038.png" alt="" /><span>PLAYER</span></div><img className="graphic-item graphic-item-a" src="https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/214053001.png" alt="" /><img className="graphic-item graphic-item-b" src="https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/907193902.png" alt="" /><span className="graphic-code">DZ / PLAYER INTELLIGENCE</span><span className="graphic-coord">IND<br />01—FF</span><div className="graphic-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div></div>
     </section>
     <Leaderboard />
     <section className="home-feature-strip"><div><Activity size={17} /><span>PLAYER OVERVIEW</span></div><div><BarChart3 size={17} /><span>CAREER ANALYTICS</span></div><div><Swords size={17} /><span>BR & CS MODES</span></div><div><Trophy size={17} /><span>RANK DETAILS</span></div></section>
