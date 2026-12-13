@@ -1,108 +1,111 @@
 # DropZone
 
-**Free Fire player analytics, built for the Indian community.**
+**Free Fire player analytics for the Indian community.**
 
-DropZone is an independent, public-facing player lookup and performance-tracking website inspired by the information architecture of gaming analytics platforms. It is designed around verified provider data, transparent freshness indicators and historical snapshots collected from the moment a player is first tracked.
+DropZone is an independent Free Fire player profile and rank tracker inspired by competitive gaming analytics sites. It focuses on real provider data, transparent freshness indicators and player snapshots collected after tracking begins.
 
-> **Unofficial project:** DropZone is not affiliated with, endorsed by, or sponsored by Garena or Free Fire. All game names and trademarks belong to their respective owners.
+> Unofficial fan project. DropZone is not affiliated with, endorsed by, or sponsored by Garena or Free Fire.
 
-## Product goals
+## Product
 
-- Search an Indian Free Fire player by UID.
-- Display profile, rank and supported career statistics from a real data provider.
-- Compare players using fields available for both profiles.
-- Save dated snapshots so users can inspect changes over time.
-- Build a clearly labelled leaderboard of **tracked players**, not a fabricated global ranking.
-- Keep the site public: no account is required for basic lookup.
+- UID-based player lookup for India and other supported regions.
+- Player profile, account level, likes, BR/CS rank points, guild, pet and equipped items.
+- Optional BR Solo/Duo/Squad career stats through a second provider.
+- BR/CS leaderboard of players actually tracked on DropZone (not the global Garena Top 100).
+- Public item/avatar icons from a community-maintained CDN, with source attribution.
+- No fake players, fabricated match history or invented statistics.
 
 ## Technology
 
 | Layer | Choice |
 |---|---|
-| Web application | Next.js App Router + TypeScript |
-| UI | Custom responsive CSS (no Tailwind) |
+| Web | Next.js App Router + TypeScript |
+| UI | Custom responsive CSS, Lucide icons, no Tailwind |
 | Database | Neon PostgreSQL |
-| Database driver | `@neondatabase/serverless` |
+| Database driver | @neondatabase/serverless |
 | Validation | Zod |
-| Charts | Recharts (analytics milestone) |
 | Deployment | Vercel |
-| Source control | GitHub |
+| Source | GitHub |
 
-## Data source policy
+## Data providers
 
-The application must never invent player profiles or statistics.
+### Primary: GamesKinbo Free Fire Info API
 
-1. **Preferred documented provider:** [Free Fire Community API](https://docs.freefirecommunity.com/). It documents India (`ind`) support and server-side API-key authentication. Production access is quota/plan-dependent; it is not an unlimited free API.
-2. **Free GitHub-hosted candidate for evaluation:** [PRINCE-LKTEAM/Free-Fire-API](https://github.com/PRINCE-LKTEAM/Free-Fire-API). Its README advertises unauthenticated player search and BR/CS stats through a Render-hosted instance. Treat this as experimental: uptime, rate limits, data rights and maintenance are not guaranteed, and the repository currently provides API documentation rather than a self-hostable implementation.
-3. **Not selected for production:** projects that require Garena account credentials, private/internal endpoints, token generation, protobuf reverse engineering or account actions. These carry account-security, policy and maintenance risks.
+- Docs: https://api.gameskinbo.com/documentation
+- Dashboard: https://api.gameskinbo.com/login
+- Free plan shown on the provider homepage: 100 API calls/month, 5 requests/minute, no credit card.
+- Supports India and returns account, BR/CS rank points, guild, pet and equipped-item data.
+- Does not document a match-history feed or global leaderboard endpoint.
 
-Provider selection is controlled by server-side adapters. Do not call third-party APIs directly from the browser.
+### Optional: Free Fire Community API
 
-## Local development
+- Docs: https://docs.freefirecommunity.com/
+- Provides BR Solo/Duo/Squad career statistics.
+- Production access requires a Trial Pass or paid quota plan; the free Trial is playground-only.
+- Its key is separate from GamesKinbo.
 
-Requirements: Node.js 20.9+ and a Neon PostgreSQL database.
-
-```bash
-git clone https://github.com/Parthiv-Binish/Freefire-tracker.git
-cd Freefire-tracker
-npm install
-cp .env.example .env.local
-```
-
-Fill in the environment variables in `.env.local`, then apply the SQL migration in `database/migrations/0001_initial.sql` using the Neon SQL Editor or a direct migration connection.
-
-```bash
-npm run dev
-```
-
-Open http://localhost:3000.
+The app never calls providers directly from the browser. API keys are server-side only.
 
 ## Environment variables
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | Neon pooled connection string for application queries |
-| `FF_PROVIDER` | `community` (documented provider) or `freefireinfo` (experimental candidate) |
-| `FF_API_BASE_URL` | Provider base URL |
-| `FF_API_KEY` | Provider key, required for Free Fire Community API |
-| `FF_API_USER_AGENT` | Required custom User-Agent for Free Fire Community API |
+| DATABASE_URL | Neon pooled Postgres connection string |
+| FF_PROVIDER | gameskinbo (default) or community |
+| GAMESKINBO_API_KEY | Free GamesKinbo API key |
+| GAMESKINBO_API_BASE_URL | Defaults to https://api.gameskinbo.com |
+| FF_API_KEY | Optional Free Fire Community API key for BR career stats |
+| FF_API_BASE_URL | Defaults to https://developers.freefirecommunity.com/api/v1 |
+| FF_API_USER_AGENT | Custom User-Agent required by Free Fire Community API |
 
-Never commit `.env.local`, database URLs or API keys.
+Never commit environment files, database URLs or API keys.
 
-## Live data endpoints
+## API endpoints
 
-- `GET /api/players/:uid?region=IND` — player profile and provider-supported career stats.
-- `GET /api/leaderboard?region=ind&mode=rank` — India regional leaderboard (community provider; live availability must be verified).
-- `GET /api/leaderboard?region=ind&mode=pass` — India pass leaderboard.
-- `GET /api/provider-health` — upstream health check.
-- `GET /api/assets/:itemId` — server-side Free Fire asset proxy (requires a provider key and an asset-enabled plan).
+- GET /api/players/:uid?region=IND — profile and rank data; optional BR career stats if the second provider key is configured.
+- GET /api/leaderboard?region=IND&mode=br|cs — Neon-backed DropZone tracked-player ranking, not global Top 100.
+- GET /api/provider-health?uid=PLAYER_UID&region=IND — checks database connectivity and the configured profile API.
+- GET /api/provider-usage — reads the GamesKinbo quota without exposing its key.
+- GET /api/assets/:itemId — optional Free Fire Community asset proxy; requires an asset-enabled plan.
 
-GamesKinbo is the primary free profile/rank provider (100 calls/month, 5/minute, no card) once GAMESKINBO_API_KEY is configured. The optional Free Fire Community API can provide BR career stats. The global India Top-100 feed is currently unavailable from researched public providers, so DropZone uses a database-backed tracked-player leaderboard when Neon is connected. No mock ranking entries are included.
+## Run locally
+
+Requirements: Node.js 20.9+.
+
+1. Clone https://github.com/Parthiv-Binish/Freefire-tracker
+2. Run npm install.
+3. Copy .env.example to .env.local.
+4. Add GAMESKINBO_API_KEY and DATABASE_URL.
+5. Apply database/migrations/0001_initial.sql to the dedicated Neon database.
+6. Run npm run dev.
+
+## Current infrastructure status
+
+- Vercel deployment and GitHub CI are configured.
+- GamesKinbo integration is implemented, but no user API key is configured yet, so real player requests cannot be completed.
+- Neon database integration code and migration are implemented, but no working DATABASE_URL is configured yet.
+- The public global India Top-100 sources researched so far are unavailable: FreeFire FWX returned 404, and HL Gaming says its API is paused and India is unavailable.
+- The homepage includes the BR/CS tracked-player leaderboard UI. It will populate after Neon is connected and real profiles are stored.
+- No mock leaderboard or match-history data is used.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Detailed API and leaderboard study](docs/API-STUDY-2026-12.md)\n- [Free Fire assets and licensing](docs/FREEFIRE-ASSETS.md)\n- [API provider research](docs/DATA-SOURCES.md)
-- [Database design](docs/DATABASE.md)
-- [Neon setup](docs/NEON-SETUP.md)
-- [Vercel deployment](docs/DEPLOYMENT.md)
-- [Product roadmap](docs/ROADMAP.md)
-- [Security and compliance](docs/SECURITY.md)
+- Architecture: docs/ARCHITECTURE.md
+- Detailed API and leaderboard study: docs/API-STUDY-2026-12.md
+- Free Fire assets and licensing: docs/FREEFIRE-ASSETS.md
+- Data-source summary: docs/DATA-SOURCES.md
+- Database design: docs/DATABASE.md
+- Neon setup: docs/NEON-SETUP.md
+- Vercel deployment: docs/DEPLOYMENT.md
+- Roadmap: docs/ROADMAP.md
+- Security and compliance: docs/SECURITY.md
 
-## Data integrity rules
+## Data integrity
 
-- Missing source fields remain unavailable; they are not converted to zero.
-- Every stored response records its provider and retrieval time.
-- Historical snapshots are collected prospectively; historical data before DropZone existed cannot be reconstructed.
-- Leaderboards are limited to players actually tracked by DropZone.
-- A stale cached response must display its original update time.
-- If the provider is unavailable, show an honest unavailable/stale state rather than sample data.
+- Missing fields remain unavailable; they are never converted to zero.
+- Each stored response records its provider and retrieval time.
+- Historical snapshots begin only after DropZone first tracks a player.
+- Tracked-player rankings are never described as global rankings.
+- If a provider is down, the app shows an honest error or stale snapshot.
 
-## Status
-
-**Foundation / provider verification.** The website scaffold is being built before provider selection is locked. A public API response must be tested with real Indian UIDs before any feature is marked production-ready.
-
-## Maintainer
-
-Created by [Parthiv Binish](https://github.com/Parthiv-Binish).
-
+Maintainer: Parthiv Binish — https://github.com/Parthiv-Binish
