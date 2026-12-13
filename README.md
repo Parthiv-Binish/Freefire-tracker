@@ -10,7 +10,7 @@ DropZone is an independent Free Fire player profile and rank tracker inspired by
 
 - UID-based player lookup for India and other supported regions.
 - Player profile, account level, likes, BR/CS rank points, guild, pet and equipped items.
-- Optional BR Solo/Duo/Squad career stats through a second provider.
+- BR/CS rank progression charts built from real profile snapshots collected by DropZone.
 - BR/CS leaderboard of players actually tracked on DropZone (not the global Garena Top 100).
 - Public item/avatar icons from a community-maintained CDN, with source attribution.
 - No fake players, fabricated match history or invented statistics.
@@ -37,32 +37,22 @@ DropZone is an independent Free Fire player profile and rank tracker inspired by
 - Supports India and returns account, BR/CS rank points, guild, pet and equipped-item data.
 - Does not document a match-history feed or global leaderboard endpoint.
 
-### Optional: Free Fire Community API
-
-- Docs: https://docs.freefirecommunity.com/
-- Provides BR Solo/Duo/Squad career statistics.
-- Production access requires a Trial Pass or paid quota plan; the free Trial is playground-only.
-- Its key is separate from GamesKinbo.
-
-The app never calls providers directly from the browser. API keys are server-side only.
+The app never calls providers directly from the browser. The GamesKinbo API key is server-side only.
 
 ## Environment variables
 
 | Variable | Purpose |
 |---|---|
 | DATABASE_URL | Neon pooled Postgres connection string |
-| FF_PROVIDER | gameskinbo (default) or community |
+| FF_PROVIDER | gameskinbo (default) |
 | GAMESKINBO_API_KEY | Free GamesKinbo API key |
 | GAMESKINBO_API_BASE_URL | Defaults to https://api.gameskinbo.com |
-| FF_API_KEY | Optional Free Fire Community API key for BR career stats |
-| FF_API_BASE_URL | Defaults to https://developers.freefirecommunity.com/api/v1 |
-| FF_API_USER_AGENT | Custom User-Agent required by Free Fire Community API |
 
 Never commit environment files, database URLs or API keys.
 
 ## API endpoints
 
-- GET /api/players/:uid?region=IND — profile and rank data; optional BR career stats if the second provider key is configured.
+- GET /api/players/:uid?region=IND — live profile and rank data; successful refreshes are stored as history snapshots.
 - GET /api/leaderboard?region=IND&mode=br|cs — Neon-backed DropZone tracked-player ranking, not global Top 100.
 - GET /api/provider-health?uid=PLAYER_UID&region=IND — checks database connectivity and the configured profile API.
 - GET /api/provider-usage — reads the GamesKinbo quota without exposing its key.
@@ -85,7 +75,7 @@ Requirements: Node.js 20.9+.
 - GamesKinbo integration is implemented, but no user API key is configured yet, so real player requests cannot be completed.
 - Neon is connected to the Vercel project and the initial schema migration is applied. BR and CS tracked-player API routes both return HTTP 200 with an empty list until real player profiles are stored.
 - The public global India Top-100 sources researched so far are unavailable: FreeFire FWX returned 404, and HL Gaming says its API is paused and India is unavailable.
-- The homepage includes the BR/CS tracked-player leaderboard UI. It will populate after real profiles are stored.
+- The homepage includes the BR/CS tracked-player leaderboard UI. It populates from real profiles stored in Neon. Player pages include BR/CS rank progression charts from recorded snapshots; history begins when a player is first tracked and grows after successful refreshes.
 - No mock leaderboard or match-history data is used.
 
 ## Documentation
