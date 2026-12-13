@@ -110,7 +110,7 @@ This provider can add BR career statistics, but its docs do not establish a glob
 
 - GET /api/players/:uid?region=IND — GamesKinbo profile/rank API (requires GAMESKINBO_API_KEY).
 - GET /api/leaderboard?region=IND&mode=br|cs — Neon-backed ranking of profiles successfully tracked by DropZone.
-- GET /api/provider-health?uid=PLAYER_UID&region=IND — tests Neon and the configured player provider.
+- GET /api/provider-health?uid=PLAYER_UID&region=IND — tests Neon and the configured player provider.\n- GET /api/provider-usage — reads GamesKinbo monthly quota without exposing the key.
 - GET /api/assets/:itemId — optional Free Fire Community asset proxy; requires its API key and an asset-enabled plan. Public item CDN is used first for supported icons.
 
 Backend rules:
