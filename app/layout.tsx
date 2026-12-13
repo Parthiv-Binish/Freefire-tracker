@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body><div className="site-shell">
     <header className="topbar">
-      <a className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></Link>
-      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Tracker</a><a href="/#features">Features</a><a href="/#about">About</a></nav>
+      <Link className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></Link>
+      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Tracker</Link><a href="/#features">Features</a><a href="/#about">About</a></nav>
       <div className="topbar-meta"><span className="status-dot" /> INDIA REGION</div>
     </header>
     <main>{children}</main>
