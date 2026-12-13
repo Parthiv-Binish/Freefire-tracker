@@ -10,6 +10,8 @@ type ApiResult = {
   profile?: Bag; br?: Bag; cs?: Bag; error?: string; message?: string; warning?: string;
 };
 type Mode = { name: string; data?: Bag };
+type HistoryPoint = { capturedAt: string; brPoints: number | null; csPoints: number | null; level: number | null };
+type HistoryResult = { success?: boolean; points?: HistoryPoint[]; message?: string };
 
 function pick(source: Bag | undefined, ...keys: string[]): unknown {
   if (!source) return undefined;
@@ -62,6 +64,26 @@ function csRankName(stars: number | undefined): string | undefined {
   if (stars >= 1) return "Gold";
   return "Silver III";
 }
+function RankHistory({ points, mode }: { points: HistoryPoint[]; mode: "BR" | "CS" }) {
+  const key = mode === "BR" ? "brPoints" : "csPoints";
+  const usable = points.filter((point) => point[key] !== null);
+  if (usable.length < 2) {
+    return <section className="tracker-history"><div className="tracker-section-head"><div><Activity size={17} /><h3>RANK PROGRESSION <span>/ {mode}</span></h3></div><span>DATABASE SNAPSHOTS</span></div><div className="tracker-empty"><Activity size={22} /><strong>Progression tracking has started.</strong><p>{usable.length === 1 ? "DropZone has one recorded rank snapshot. Check again after your next profile refresh." : "DropZone will chart real rank changes as it records new profile snapshots. No historical rank data is fabricated."}</p></div></section>;
+  }
+  const values = usable.map((point) => point[key] as number);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const spread = Math.max(1, max - min);
+  const coords = values.map((value, index) => {
+    const x = 18 + (index / Math.max(1, values.length - 1)) * 604;
+    const y = 128 - ((value - min) / spread) * 94;
+    return { x, y, value, date: new Date(usable[index].capturedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) };
+  });
+  const line = coords.map((point) => point.x + "," + point.y).join(" ");
+  const area = "18,132 " + line + " 622,132";
+  return <section className="tracker-history"><div className="tracker-section-head"><div><Activity size={17} /><h3>RANK PROGRESSION <span>/ {mode}</span></h3></div><span>{usable.length} RECORDED SNAPSHOTS</span></div><div className="tracker-history-chart"><div className="tracker-history-summary"><strong>{fmt(values[values.length - 1])}</strong><span>Latest {mode === "BR" ? "rank points" : "rank stars"}</span><small>{values[values.length - 1] - values[0] >= 0 ? "+" : ""}{fmt(values[values.length - 1] - values[0])} since first snapshot</small></div><svg viewBox="0 0 640 150" role="img" aria-label={mode + " rank progression from recorded player snapshots"}><defs><linearGradient id="rank-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff7a1a" stopOpacity=".28" /><stop offset="100%" stopColor="#ff7a1a" stopOpacity="0" /></linearGradient></defs><path d={"M " + area.replaceAll(" ", " L ") + " Z"} fill="url(#rank-area)" /><line x1="18" y1="34" x2="622" y2="34" className="tracker-chart-gridline" /><line x1="18" y1="81" x2="622" y2="81" className="tracker-chart-gridline" /><line x1="18" y1="128" x2="622" y2="128" className="tracker-chart-gridline" /><polyline points={line} fill="none" stroke="#ff7a1a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />{coords.map((point, index) => <circle key={usable[index].capturedAt} cx={point.x} cy={point.y} r="4" fill="#ff7a1a" stroke="#151515" strokeWidth="2"><title>{point.date}: {fmt(point.value)}</title></circle>)}</svg><div className="tracker-history-dates"><span>{coords[0].date}</span><span>{coords[coords.length - 1].date}</span></div></div></section>;
+}
+
 function StatCard({ label, value, detail, icon: Icon }: { label: string; value: string; detail?: string; icon: typeof Target }) {
   return <article className="tracker-stat"><div className="tracker-stat-top"><span>{label}</span><Icon size={15} /></div><strong>{value}</strong>{detail ? <small>{detail}</small> : null}</article>;
 }
@@ -85,6 +107,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"BR" | "CS">("BR");
+  const [history, setHistory] = useState<HistoryPoint[]>([]);
 
   const load = useCallback(async () => {
     if (!/^\d{5,15}$/.test(uid)) {
@@ -97,6 +120,13 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       const response = await fetch("/api/players/" + encodeURIComponent(uid) + "?region=" + encodeURIComponent(region), { cache: "no-store" });
       const result = await response.json() as ApiResult;
       setData(response.ok ? result : { error: result.error ?? "Player data is currently unavailable.", message: result.message });
+      try {
+        const historyResponse = await fetch("/api/players/" + encodeURIComponent(uid) + "/history?region=" + encodeURIComponent(region), { cache: "no-store" });
+        const historyResult = await historyResponse.json() as HistoryResult;
+        setHistory(historyResponse.ok && historyResult.success ? historyResult.points ?? [] : []);
+      } catch {
+        setHistory([]);
+      }
     } catch {
       setData({ error: "Unable to reach DropZone. Please try again." });
     } finally {
@@ -192,6 +222,8 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
         <StatCard label="KILLS" value={hasKills ? fmt(totalKills) : "—"} detail="Career eliminations" icon={Crosshair} />
         <StatCard label="K/D RATIO" value={kd !== undefined ? kd.toFixed(2) : "—"} detail={totalDeaths ? fmt(totalDeaths) + " deaths" : "Deaths not provided"} icon={Target} />
       </div>}
+
+      <RankHistory points={history} mode={tab} />
 
       <div className="tracker-section-head"><div><Swords size={17} /><h3>{tab === "BR" ? "BATTLE ROYALE" : "CLASH SQUAD"} <span>/ {data.provider === "gameskinbo" ? "RANK DATA" : "CAREER MODES"}</span></h3></div><span>{data.provider === "gameskinbo" ? "RANK POINTS / STARS" : "SOLO · DUO · SQUAD"}</span></div>
       {data.provider === "gameskinbo" && !hasStats ? <div className="tracker-empty"><Activity size={22} /><strong>{tab === "CS" ? "CS career match statistics are not provided by the configured API." : "BR career statistics are not configured yet."}</strong><p>{tab === "CS" ? "DropZone still shows your actual CS rank points and stars above. It will not invent kills, wins or K/D." : "Add the optional Free Fire Community API key to unlock BR Solo/Duo/Squad career statistics."}</p></div> : hasStats ? <div className="tracker-mode-grid">{modes.map((mode) => {
