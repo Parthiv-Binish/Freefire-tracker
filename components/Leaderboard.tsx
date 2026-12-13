@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Crown, RefreshCw, ShieldAlert, Trophy } from "lucide-react";
 
 type Entry = Record<string, unknown>;
@@ -54,7 +55,7 @@ export default function Leaderboard() {
         {topThree.map((entry, index) => <article className={"dz-podium-card place-" + (index + 1)} key={String(value(entry, "playerId", "player_id", "nickname"))}>
           <div className="dz-podium-crown">{index === 0 ? <Crown size={20}/> : <Trophy size={17}/>}</div>
           <span className="dz-podium-rank">#{display(value(entry, "playerPosition", "position"))}</span>
-          <strong>{display(value(entry, "playerNickname", "nickname", "name"))}</strong>
+          <Link href={"/player?uid=" + encodeURIComponent(String(value(entry, "playerId", "player_id"))) + "&region=" + region.toUpperCase()}>{display(value(entry, "playerNickname", "nickname", "name"))}</Link>
           <small>{mode === "pass" ? "PASS LEVEL" : "RANK POINTS"}</small>
           <b>{display(value(entry, "playerPoints", "passLevel", "points", "player_points"))}</b>
           <span className="dz-podium-region">{display(value(entry, "region"))}</span>
@@ -64,7 +65,7 @@ export default function Leaderboard() {
         <div className="dz-lb-table-head"><span>RANK</span><span>PLAYER</span><span>PLAYER UID</span><span>{mode === "pass" ? "PASS LEVEL" : "POINTS"}</span><span>REGION</span></div>
         {rest.map((entry, index) => <div className="dz-lb-row" key={String(value(entry, "playerId", "player_id", "nickname"))}>
           <strong>#{display(value(entry, "playerPosition", "position") === "—" ? index + 4 : value(entry, "playerPosition", "position"))}</strong>
-          <span>{display(value(entry, "playerNickname", "nickname", "name"))}</span>
+          <span><Link href={"/player?uid=" + encodeURIComponent(String(value(entry, "playerId", "player_id"))) + "&region=" + region.toUpperCase()}>{display(value(entry, "playerNickname", "nickname", "name"))}</Link></span>
           <span>{display(value(entry, "playerId", "player_id"))}</span>
           <b>{display(value(entry, "playerPoints", "passLevel", "points", "player_points"))}</b>
           <span>{display(value(entry, "region"))}</span>
