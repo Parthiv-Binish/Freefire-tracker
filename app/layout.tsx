@@ -13,7 +13,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en"><body><div className="site-shell">
     <header className="topbar">
       <Link className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></Link>
-      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/player">Player</Link><Link href="/leaderboards">Leaderboards</Link><Link href="/ranks">Ranks</Link><Link href="/compare">Compare</Link><Link href="/about">About</Link></nav>
+      <nav className="nav-links" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/player">Player</Link><Link href="/leaderboards">Leaderboard</Link><Link href="/ranks">Ranks</Link><Link href="/compare">Compare</Link><Link href="/about">About</Link></nav><form className="topbar-search" action="/player" method="get"><input name="uid" inputMode="numeric" pattern="[0-9]{5,15}" minLength={5} maxLength={15} placeholder="Search by UID" aria-label="Search by UID" required/><input type="hidden" name="region" value="IND"/><button type="submit">SEARCH</button></form>
       <div className="topbar-meta"><span className="status-dot" /> INDIA REGION / BETA</div>
     </header>
     <main>{children}</main>
