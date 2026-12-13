@@ -22,7 +22,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(true);
   async function load() {
-    if (!/^\\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
+    if (!/^\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
     setLoading(true);
     try {
       const response = await fetch("/api/players/" + encodeURIComponent(uid) + "?region=" + encodeURIComponent(region), { cache: "no-store" });
