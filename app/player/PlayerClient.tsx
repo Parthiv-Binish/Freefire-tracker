@@ -1,70 +1,151 @@
 "use client";
-import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, RefreshCw, ShieldAlert, Swords, UserRound, Activity } from "lucide-react";
 
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, ArrowLeft, BadgeCheck, CalendarClock, Crosshair, RefreshCw, ShieldAlert, Swords, Target, Trophy, UserRound } from "lucide-react";
+
+type Bag = Record<string, unknown>;
 type ApiResult = {
   success?: boolean; provider?: string; fetchedAt?: string; cached?: boolean; stale?: boolean; storageConfigured?: boolean;
-  profile?: Record<string, unknown>; br?: Record<string, unknown>; cs?: Record<string, unknown>;
-  error?: string; message?: string; warning?: string;
+  profile?: Bag; br?: Bag; cs?: Bag; error?: string; message?: string; warning?: string;
 };
-function pick(source: Record<string, unknown> | undefined, ...keys: string[]) {
+type Mode = { name: string; data?: Bag };
+
+function pick(source: Bag | undefined, ...keys: string[]): unknown {
   if (!source) return undefined;
-  for (const key of keys) { const value = source[key]; if (value !== undefined && value !== null && value !== "") return value; }
+  for (const key of keys) {
+    const value = source[key];
+    if (value !== undefined && value !== null && value !== "") return value;
+  }
   return undefined;
 }
-function show(value: unknown) {
-  return typeof value === "number" ? value.toLocaleString("en-IN") : typeof value === "string" ? value : "—";
+function bag(value: unknown): Bag | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Bag : undefined;
 }
-function Stat({ label, value }: { label: string; value: unknown }) {
-  return <div className="stat-cell"><span>{label}</span><strong>{show(value)}</strong></div>;
+function num(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return undefined;
 }
+function fmt(value: unknown): string {
+  const n = num(value);
+  if (n !== undefined) return n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  return typeof value === "string" ? value : "—";
+}
+function pct(value: number | undefined): string {
+  return value === undefined ? "—" : value.toFixed(1) + "%";
+}
+function StatCard({ label, value, detail, icon: Icon }: { label: string; value: string; detail?: string; icon: typeof Target }) {
+  return <article className="tracker-stat"><div className="tracker-stat-top"><span>{label}</span><Icon size={15} /></div><strong>{value}</strong>{detail ? <small>{detail}</small> : null}</article>;
+}
+function modeStats(source: Bag | undefined, names: string[]): Mode[] {
+  const root = bag(source?.data) ?? source;
+  return names.map((name) => {
+    const key = name.toLowerCase();
+    const data = bag(pick(root, key + "stats", key + "Stats", "brCareer_" + key, key === "squad" ? "quadstats" : "none"));
+    return { name, data };
+  });
+}
+function getDetail(source: Bag | undefined): Bag | undefined {
+  return bag(pick(source, "detailedstats", "detailedStats", "stats"));
+}
+function metric(source: Bag | undefined, ...keys: string[]): unknown {
+  const detail = getDetail(source);
+  return pick(source, ...keys) ?? pick(detail, ...keys);
+}
+
 export default function PlayerClient({ uid, region }: { uid: string; region: string }) {
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<"BR" | "CS">("BR");
+
   const load = useCallback(async () => {
-    if (!/^\\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
+    if (!/^\d{5,15}$/.test(uid)) {
+      setData({ error: "Enter a valid player UID containing 5–15 digits." });
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/players/" + encodeURIComponent(uid) + "?region=" + encodeURIComponent(region), { cache: "no-store" });
-      const json = await response.json();
-      setData(response.ok ? json : { error: json.error ?? "Player data is currently unavailable.", message: json.message });
-    } catch { setData({ error: "Unable to reach DropZone. Please try again." }); }
-    finally { setLoading(false); }
+      const result = await response.json() as ApiResult;
+      setData(response.ok ? result : { error: result.error ?? "Player data is currently unavailable.", message: result.message });
+    } catch {
+      setData({ error: "Unable to reach DropZone. Please try again." });
+    } finally {
+      setLoading(false);
+    }
   }, [uid, region]);
+
   useEffect(() => { void load(); }, [load]);
+
   const profile = data?.profile;
-  const basic = (profile?.basicinfo ?? profile?.basicInfo ?? profile) as Record<string, unknown> | undefined;
-  const br = (data?.br?.data ?? data?.br) as Record<string, unknown> | undefined;
+  const basic = bag(pick(profile, "basicinfo", "basicInfo")) ?? profile;
+  const clan = bag(pick(profile, "clanbasicinfo", "clanBasicInfo"));
+  const br = data?.br;
+  const cs = data?.cs;
+  const selected = tab === "BR" ? br : cs;
+  const modes = useMemo(() => modeStats(selected, ["Solo", "Duo", "Squad"]), [selected]);
   const nickname = pick(basic, "nickname", "name");
-  const level = pick(basic, "level");
-  const brRank = pick(basic, "rank");
-  const csRank = pick(basic, "csrank", "csRank");
-  const brSolo = (br?.solostats ?? br?.soloStats ?? br?.brCareer_solo) as Record<string, unknown> | undefined;
-  const brDuo = (br?.duostats ?? br?.duoStats ?? br?.brCareer_duo) as Record<string, unknown> | undefined;
-  const brSquad = (br?.quadstats ?? br?.squadStats ?? br?.brCareer_squad) as Record<string, unknown> | undefined;
-  return <section className="lookup-page section-wrap">
-    <Link className="back-link" href="/"><ArrowLeft size={15} /> BACK TO DROPZONE</Link>
-    <div className="lookup-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PLAYER INTELLIGENCE / {region}</div><h1>PLAYER<br /><span>PROFILE.</span></h1></div><div className="lookup-uid"><span>PLAYER UID</span><strong>{uid || "—"}</strong></div></div>
-    {loading ? <div className="state-panel"><div className="loader-ring" /><h2>Retrieving player data</h2><p>Checking the configured provider and DropZone records.</p></div> :
-    data?.error ? <div className="state-panel error-state"><ShieldAlert size={30} /><h2>Player data unavailable</h2><p>{data.error}</p><small>{data.message}</small><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> TRY AGAIN</button></div> :
-    <>
-      <div className="profile-banner"><div className="profile-avatar"><UserRound size={36} /></div><div className="profile-identity"><span>INDIA SERVER / PROVIDER RESPONSE</span><h2>{String(nickname ?? "Unknown player")}</h2><p>UID {uid} · Level {show(level)}</p></div><div className="profile-ranks"><div><span>BR RANK</span><strong>{show(brRank)}</strong></div><div><span>CS RANK</span><strong>{show(csRank)}</strong></div></div></div>
-      <div className="data-meta"><span><i /> SOURCE: {data?.provider ?? "Configured provider"}</span><span>{data?.stale ? "STALE CACHED DATA" : data?.cached ? "CACHED RESPONSE" : "FRESH PROVIDER RESPONSE"}</span><span>{data?.storageConfigured ? "NEON STORAGE ACTIVE" : "LIVE LOOKUP / STORAGE PENDING"}</span><span>UPDATED {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "UNKNOWN"}</span></div>
-      {data?.warning ? <p className="missing-data">{data.warning}</p> : null}
-      <div className="stats-section-title"><div><Activity size={17} /><h3>BATTLE ROYALE / CAREER</h3></div><span>PROVIDER-SUPPORTED FIELDS</span></div>
-      {[{ name: "SOLO", stats: brSolo }, { name: "DUO", stats: brDuo }, { name: "SQUAD", stats: brSquad }].map((mode) =>
-        <section className="mode-panel" key={mode.name}><div className="mode-title"><Swords size={16} /><h4>{mode.name}</h4></div>
-          {mode.stats ? <div className="stats-grid">
-            <Stat label="GAMES" value={pick(mode.stats, "gamesplayed", "gamesPlayed", "matches")} />
-            <Stat label="WINS" value={pick(mode.stats, "wins", "totalWins")} />
-            <Stat label="KILLS" value={pick(mode.stats, "kills", "totalKills")} />
-            <Stat label="HEADSHOT KILLS" value={pick((mode.stats.detailedstats ?? mode.stats.detailedStats) as Record<string, unknown>, "headshotKills")} />
-          </div> : <p className="missing-data">This mode is not present in the provider response.</p>}
-        </section>)}
-      <div className="data-disclaimer">Statistics are shown only when returned by the configured source. A dash means the provider did not supply that field; it does not mean zero.</div>
-      <div className="profile-actions"><Link href="/" className="outline-button"><ArrowLeft size={15} /> NEW SEARCH</Link><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> REFRESH</button></div>
-    </>}
-    <div className="lookup-note">DropZone is an independent community project and is not affiliated with Garena.</div>
-  </section>;
+  const level = pick(basic, "level", "accountlevel");
+  const likes = pick(basic, "liked", "likes", "accountlikes");
+  const guildName = pick(clan, "clanname", "clanName", "name");
+  const rank = tab === "BR" ? pick(basic, "rank", "brRank") : pick(basic, "csrank", "csRank");
+  const rankPoints = tab === "BR" ? pick(basic, "rankingpoints", "rankingPoints", "brRankPoint") : pick(basic, "csrankingpoints", "csRankingPoints", "csRankPoint");
+
+  const allStats = modes.flatMap((m) => m.data ? [m.data] : []);
+  const totalGames = allStats.reduce((sum, s) => sum + (num(metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches")) ?? 0), 0);
+  const totalWins = allStats.reduce((sum, s) => sum + (num(metric(s, "wins", "totalWins")) ?? 0), 0);
+  const totalKills = allStats.reduce((sum, s) => sum + (num(metric(s, "kills", "totalKills")) ?? 0), 0);
+  const totalDeaths = allStats.reduce((sum, s) => sum + (num(metric(s, "deaths", "totalDeaths")) ?? 0), 0);
+  const hasGames = allStats.some((s) => num(metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches")) !== undefined);
+  const hasKills = allStats.some((s) => num(metric(s, "kills", "totalKills")) !== undefined);
+  const kd = hasKills && totalDeaths > 0 ? totalKills / totalDeaths : undefined;
+  const winRate = hasGames && totalGames > 0 && allStats.some((s) => num(metric(s, "wins", "totalWins")) !== undefined) ? totalWins / totalGames * 100 : undefined;
+  const hasStats = allStats.length > 0;
+
+  if (loading) return <section className="tracker-wrap"><div className="tracker-loading"><div className="loader-ring" /><h2>Loading player intelligence</h2><p>Fetching the latest public profile and career statistics.</p></div></section>;
+  if (data?.error || !data?.success) return <section className="tracker-wrap"><Link href="/" className="back-link"><ArrowLeft size={15} /> BACK TO DROPZONE</Link><div className="tracker-loading error-state"><ShieldAlert size={32} /><h2>Player data unavailable</h2><p>{data?.error ?? "The provider did not return a valid player profile."}</p><small>{data?.message}</small><button className="tracker-refresh" onClick={() => void load()}><RefreshCw size={15} /> TRY AGAIN</button><p className="provider-note">If this continues, the community data provider may be offline or rate-limited. No sample stats are displayed.</p></div></section>;
+
+  return (
+    <section className="tracker-wrap">
+      <div className="tracker-breadcrumb"><Link href="/"><ArrowLeft size={14} /> DROPZONE</Link><span>/</span><span>PLAYER PROFILE</span><button onClick={() => void load()} aria-label="Refresh player data"><RefreshCw size={14} /> REFRESH</button></div>
+
+      <header className="tracker-player-hero">
+        <div className="tracker-avatar"><UserRound size={42} /></div>
+        <div className="tracker-player-main">
+          <div className="tracker-kicker"><BadgeCheck size={13} /> FREE FIRE PLAYER <span className="region-pill">{region}</span></div>
+          <h1>{String(nickname ?? "Unknown player")}</h1>
+          <div className="tracker-player-meta"><span>UID {uid}</span><span>LEVEL {fmt(level)}</span>{guildName ? <span>GUILD {String(guildName)}</span> : null}</div>
+        </div>
+        <div className="tracker-rank-box"><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + " RANK POINTS" : "RANK POINTS NOT PROVIDED"}</small></div>
+      </header>
+
+      <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>
+      {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}
+
+      <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>Career performance</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
+
+      <div className="tracker-stat-grid">
+        <StatCard label="MATCHES" value={hasGames ? fmt(totalGames) : "—"} detail="Career total across available modes" icon={Activity} />
+        <StatCard label="WINS" value={allStats.some(s => metric(s, "wins", "totalWins") !== undefined) ? fmt(totalWins) : "—"} detail={pct(winRate) + " win rate"} icon={Trophy} />
+        <StatCard label="KILLS" value={hasKills ? fmt(totalKills) : "—"} detail="Career eliminations" icon={Crosshair} />
+        <StatCard label="K/D RATIO" value={kd !== undefined ? kd.toFixed(2) : "—"} detail={totalDeaths ? fmt(totalDeaths) + " deaths" : "Deaths not provided"} icon={Target} />
+      </div>
+
+      <div className="tracker-section-head"><div><Swords size={17} /><h3>{tab === "BR" ? "BATTLE ROYALE" : "CLASH SQUAD"} <span>/ CAREER MODES</span></h3></div><span>SOLO · DUO · SQUAD</span></div>
+      {hasStats ? <div className="tracker-mode-grid">{modes.map((mode) => {
+        const s = mode.data;
+        const games = metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches");
+        const wins = metric(s, "wins", "totalWins");
+        const kills = metric(s, "kills", "totalKills");
+        const deaths = metric(s, "deaths", "totalDeaths");
+        const detail = getDetail(s);
+        return <article className="tracker-mode-card" key={mode.name}><div className="tracker-mode-title"><span>{mode.name}</span><small>{games !== undefined ? fmt(games) + " MATCHES" : "CAREER"}</small></div><div className="tracker-mode-values"><div><small>WINS</small><strong>{fmt(wins)}</strong></div><div><small>KILLS</small><strong>{fmt(kills)}</strong></div><div><small>DEATHS</small><strong>{fmt(deaths)}</strong></div><div><small>HEADSHOT KILLS</small><strong>{fmt(metric(s, "headshotKills"))}</strong></div></div>{detail && metric(detail, "damage") !== undefined ? <div className="tracker-mode-footer"><span>CAREER DAMAGE</span><strong>{fmt(metric(detail, "damage"))}</strong></div> : null}</article>;
+      })}</div> : <div className="tracker-empty"><Activity size={22} /><strong>{tab === "CS" ? "Clash Squad stats are not available from this provider." : "Career mode breakdown is not available."}</strong><p>Switch modes or try again later. DropZone only displays fields returned by the data source.</p></div>}
+
+      <div className="tracker-profile-footer"><div><CalendarClock size={15} /> HISTORY STARTS WHEN DROPZONE FIRST RECORDS YOUR PROFILE.</div><div>{data.storageConfigured ? "DATABASE CONNECTED" : "DATABASE HISTORY NOT ENABLED"}</div></div>
+      <p className="tracker-disclaimer">Independent community tracker. Not affiliated with Garena. Some Free Fire data endpoints are unofficial and may be unavailable. A dash means the provider did not supply that statistic.</p>
+    </section>
+  );
 }
