@@ -70,7 +70,7 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 
 **Status:** The DropZone server adapter has been added for the documented regional rank/pass endpoints. It must still pass a live India response check before the leaderboard can be marked operational.
 
-### 3. NFTOKEN — no-key profile fallback\n\n- Repo/docs: https://github.com/ravi252/Freefireapi\n- Base: https://api2.nftoken.info\n- `GET /player-info?uid=UID` or `GET /get?uid=UID&region=IND`\n- The documentation claims no API key is required and returns rank points, account level, likes, guild and equipped outfit IDs.\n- It does not document BR/CS career statistics or a leaderboard endpoint.\n- It is a community-maintained reverse-engineered API with no published SLA or official Garena endorsement.\n- DropZone now has a profile-only adapter as the no-key fallback. Live endpoint verification is still pending.\n\n### 4. HL Gaming Official Top-100 API — not suitable for India right now
+### 3. NFTOKEN — no-key profile candidate (rejected after live test)\n\n- Repo/docs: https://github.com/ravi252/Freefireapi\n- Base: https://api2.nftoken.info\n- `GET /player-info?uid=UID` or `GET /get?uid=UID&region=IND`\n- The documentation claims no API key is required and returns rank points, account level, likes, guild and equipped outfit IDs.\n- It does not document BR/CS career statistics or a leaderboard endpoint.\n- It is a community-maintained reverse-engineered API with no published SLA or official Garena endorsement.\n- DropZone tested the provider from production; the documented endpoints returned HTTP 404. It is not selected.\n\n### 4. HL Gaming Official Top-100 API — not suitable for India right now
 
 - Docs: https://www.hlgamingofficial.com/p/free-fire-leaderboard-api.html
 - Requires a Developer UID and API key.
@@ -78,7 +78,7 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 - The same page states the API is paused and that the India (IND) region is currently unavailable.
 - Therefore it is not selected for DropZone India.
 
-### 5. PRINCE-LKTEAM API — experimental fallback
+### 5. PRINCE-LKTEAM API — rejected after live test
 
 - Repo: https://github.com/PRINCE-LKTEAM/Free-Fire-API
 - Hosted base: https://freefireinfo-zy9l.onrender.com
@@ -121,3 +121,11 @@ A profile lookup provider cannot automatically be assumed to provide a leaderboa
 - **FreeFire FWX beta host:** the DropZone production backend was tested on 13 December 2026. The documented India leaderboard endpoint returned HTTP 404 with `APP_NOT_FOUND`; it is not a working source and must not be used for live rankings.
 - **WalkerZ hosted API:** its public source code shows the leaderboard handler creates game-server JWTs using UID/password account credentials and a separate JWT service. It is a reverse-engineered token-pool design, not a clean public data API; DropZone will not depend on it or ask users for their game credentials.
 - **SiamBhau FreeFireApi:** the README describes a free-key workflow, but its documented base URL is plain HTTP and its service includes account login, token extraction, email binding and account mutation endpoints. Do not send keys or user credentials over that HTTP base. It is not selected.
+
+
+### 6. FFDATA — additional key-based candidate
+
+- Docs: https://ffdata-web.vercel.app/docs
+- Requires a Bearer API key; usage is credit-based (for example, basic player lookup costs 0.50 credits, detailed 2.50, full 5.00).
+- Its overview claims regional leaderboards, but the publicly surfaced endpoint documentation clearly describes player and workshop routes; a specific supported Top-100 leaderboard route and free credit allocation could not be verified.
+- Treat it as a candidate for a small paid proof-of-concept only after the vendor confirms the leaderboard route and free credit grant. Do not buy credits based only on the overview claim.
