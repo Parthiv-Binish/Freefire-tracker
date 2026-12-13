@@ -148,7 +148,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
           <h1>{String(nickname ?? "Unknown player")}</h1>
           <div className="tracker-player-meta"><span>UID {uid}</span><span>LEVEL {fmt(level)}</span>{likes !== undefined ? <span>{fmt(likes)} LIKES</span> : null}{guildName ? <span>GUILD {String(guildName)}</span> : null}</div>
         </div>
-        <div className="tracker-rank-box"><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + " RANK POINTS" : "RANK POINTS NOT PROVIDED"}</small></div>
+        <div className="tracker-rank-box"><span>{tab} RANK</span><strong>{fmt(rank)}</strong><small>{rankPoints !== undefined ? fmt(rankPoints) + (tab === "CS" ? " RANK STARS" : " RANK POINTS") : "RANK DATA NOT PROVIDED"}</small></div>
       </header>
 
       <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>
@@ -156,11 +156,11 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
 
       {assetIds.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{assetIds.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(item) + ".png"} alt={"Free Fire equipped item " + (index + 1)} loading="lazy" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(item); } else { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; } }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
 
-      <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>Career performance</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
+      <div className="tracker-overview-heading"><div><span className="tracker-kicker">PLAYER OVERVIEW</span><h2>{data.provider === "gameskinbo" ? "Competitive standing" : "Career performance"}</h2></div><div className="tracker-tabs" role="tablist" aria-label="Game mode"><button className={tab === "BR" ? "active" : ""} onClick={() => setTab("BR")}>BATTLE ROYALE</button><button className={tab === "CS" ? "active" : ""} onClick={() => setTab("CS")}>CLASH SQUAD</button></div></div>
 
       {data.provider === "gameskinbo" ? <div className="tracker-stat-grid">
         <StatCard label="BR RANK POINTS" value={fmt(brPoints)} detail={brRankName(brPoints) ?? "Rank tier unavailable"} icon={Trophy} />
-        <StatCard label="CS RANK POINTS" value={fmt(csPoints)} detail={csRankName(csPoints) ?? "Rank tier unavailable"} icon={Trophy} />
+        <StatCard label="CS RANK STARS" value={fmt(csPoints)} detail={csRankName(csPoints) ?? "Rank tier unavailable"} icon={Trophy} />
         <StatCard label="ACCOUNT LEVEL" value={fmt(level)} detail="Player level" icon={Activity} />
         <StatCard label="LIKES" value={fmt(likes)} detail="Community likes" icon={Target} />
       </div> : <div className="tracker-stat-grid">
@@ -170,7 +170,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
         <StatCard label="K/D RATIO" value={kd !== undefined ? kd.toFixed(2) : "—"} detail={totalDeaths ? fmt(totalDeaths) + " deaths" : "Deaths not provided"} icon={Target} />
       </div>}
 
-      <div className="tracker-section-head"><div><Swords size={17} /><h3>{tab === "BR" ? "BATTLE ROYALE" : "CLASH SQUAD"} <span>/ CAREER MODES</span></h3></div><span>SOLO · DUO · SQUAD</span></div>
+      <div className="tracker-section-head"><div><Swords size={17} /><h3>{tab === "BR" ? "BATTLE ROYALE" : "CLASH SQUAD"} <span>/ {data.provider === "gameskinbo" ? "RANK DATA" : "CAREER MODES"}</span></h3></div><span>{data.provider === "gameskinbo" ? "RANK POINTS / STARS" : "SOLO · DUO · SQUAD"}</span></div>
       {data.provider === "gameskinbo" ? <div className="tracker-empty"><Activity size={22} /><strong>Career match statistics are not included in this free profile endpoint.</strong><p>DropZone can show your real BR and CS rank points, profile, guild and equipment. It will add kills, wins and K/D only when a verified statistics API supplies them.</p></div> : hasStats ? <div className="tracker-mode-grid">{modes.map((mode) => {
         const s = mode.data;
         const games = metric(s, "gamesplayed", "gamesPlayed", "matchesPlayed", "matches");
