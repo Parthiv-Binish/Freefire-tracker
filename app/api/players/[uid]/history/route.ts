@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       const profile = record(row.profile_payload);
       const basic = record(profile.basicInfo ?? profile.basicinfo);
       return {
-        capturedAt: new Date(row.captured_at).toISOString(),
+        capturedAt: new Date(String(row.captured_at)).toISOString(),
         brPoints: number(basic.rankingPoints ?? basic.brRankPoint ?? basic.brankpoint),
         csPoints: number(basic.csRankingPoints ?? basic.csRankPoint ?? basic.csrankpoint),
         level: number(basic.level ?? basic.accountlevel),
