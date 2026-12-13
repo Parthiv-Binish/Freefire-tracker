@@ -106,7 +106,9 @@ async def player(
 ) -> dict[str, Any]:
     if not GATEWAY_TOKEN:
         raise HTTPException(status_code=503, detail="Gateway authentication is not configured.")
-    supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Unauthorized.")
+    supplied = authorization.removeprefix("Bearer ").strip()
     if not supplied or not hmac.compare_digest(supplied, GATEWAY_TOKEN):
         raise HTTPException(status_code=401, detail="Unauthorized.")
     uid, region = validate_identity(uid, region)
