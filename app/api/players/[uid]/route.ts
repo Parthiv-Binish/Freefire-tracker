@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const uidSchema = z.string().regex(/^\d{5,15}$/);
+const uidSchema = z.string().regex(/^\\d{5,15}$/);
 const regionSchema = z.enum(["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "RU", "TH", "TW", "VN", "CIS"]);
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -20,37 +20,46 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   const region = regionSchema.safeParse((request.nextUrl.searchParams.get("region") ?? "IND").toUpperCase());
   if (!uid.success) return json({ error: "Invalid UID. Use 5–15 digits." }, 400);
   if (!region.success) return json({ error: "Unsupported region." }, 400);
-  if (!process.env.DATABASE_URL) return json({ error: "Neon database is not configured. Add DATABASE_URL to the server environment." }, 503);
 
-  const sql = neon(process.env.DATABASE_URL);
+  let sql: ReturnType<typeof neon> | null = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
+  let storageConfigured = Boolean(sql);
   let staleRecord: { profile_payload: unknown; stats_payload: unknown; provider: unknown; fetched_at: unknown } | null = null;
-  try {
-    const cached = await sql`
-      SELECT profile_payload, stats_payload, provider, fetched_at
-      FROM players WHERE region = ${region.data} AND uid = ${uid.data} LIMIT 1
-    `;
-    if (cached.length) {
-      staleRecord = {
-        profile_payload: cached[0].profile_payload,
-        stats_payload: cached[0].stats_payload,
-        provider: cached[0].provider,
-        fetched_at: cached[0].fetched_at,
-      };
-      const fetchedAt = new Date(String(cached[0].fetched_at));
-      if (Date.now() - fetchedAt.getTime() < 10 * 60 * 1000) {
-        const stats = cached[0].stats_payload as Record<string, unknown> | null;
-        return json({ success: true, provider: cached[0].provider, fetchedAt: fetchedAt.toISOString(), cached: true,
-          profile: cached[0].profile_payload, br: stats?.br ?? null, cs: stats?.cs ?? null });
-      }
-    }
 
+  if (sql) {
+    try {
+      const cached = await sql`
+        SELECT profile_payload, stats_payload, provider, fetched_at
+        FROM players WHERE region = ${region.data} AND uid = ${uid.data} LIMIT 1
+      `;
+      if (cached.length) {
+        staleRecord = {
+          profile_payload: cached[0].profile_payload,
+          stats_payload: cached[0].stats_payload,
+          provider: cached[0].provider,
+          fetched_at: cached[0].fetched_at,
+        };
+        const fetchedAt = new Date(String(cached[0].fetched_at));
+        if (Date.now() - fetchedAt.getTime() < 10 * 60 * 1000) {
+          const stats = cached[0].stats_payload as Record<string, unknown> | null;
+          return json({ success: true, provider: cached[0].provider, fetchedAt: fetchedAt.toISOString(), cached: true,
+            storageConfigured: true, profile: cached[0].profile_payload, br: stats?.br ?? null, cs: stats?.cs ?? null });
+        }
+      }
+    } catch (error) {
+      console.error("DropZone Neon read failed:", error instanceof Error ? error.message : "Unknown database error");
+      sql = null;
+      storageConfigured = false;
+    }
+  }
+
+  try {
     const provider = process.env.FF_PROVIDER ?? "freefireinfo";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown>;
     let cs: Record<string, unknown> | null = null;
 
     if (provider === "freefireinfo") {
-      const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\/$/, "");
+      const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\\/$/, "");
       const profileUrl = new URL(base + "/api/v1/player-profile");
       profileUrl.searchParams.set("uid", uid.data);
       profileUrl.searchParams.set("server", region.data);
@@ -63,7 +72,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       profile = responses[0] as Record<string, unknown>;
       br = responses[1] as Record<string, unknown>;
     } else if (provider === "community") {
-      const base = (process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\/$/, "");
+      const base = (process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\\/$/, "");
       const key = process.env.FF_API_KEY;
       if (!key) return json({ error: "Free Fire Community API key is not configured." }, 503);
       const headers = { "x-api-key": key, "User-Agent": process.env.FF_API_USER_AGENT ?? "DropZone/0.1", Accept: "application/json" };
@@ -86,34 +95,41 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
 
     const basic = (profile.basicinfo ?? profile.basicInfo ?? profile) as Record<string, unknown>;
     const accountId = basic.accountid ?? basic.accountId;
-    if (typeof accountId !== "string" && typeof accountId !== "number") {
-      throw new Error("Provider response did not contain a valid player identity.");
-    }
-    if (String(accountId) !== uid.data) {
-      throw new Error("Provider response UID did not match the requested player.");
+    if ((typeof accountId !== "string" && typeof accountId !== "number") || String(accountId) !== uid.data) {
+      throw new Error("Provider response identity did not match the requested player UID.");
     }
     const nickname = typeof basic.nickname === "string" ? basic.nickname : null;
     const level = typeof basic.level === "number" ? basic.level : null;
     const guild = (profile.clanbasicinfo ?? profile.clanBasicInfo) as Record<string, unknown> | undefined;
     const guildId = guild && typeof guild.clanid === "string" ? guild.clanid : guild && typeof guild.clanId === "string" ? guild.clanId : null;
     const statsPayload = { br, cs };
-    await sql`
-      INSERT INTO players (region, uid, nickname, level, guild_id, provider, profile_payload, stats_payload, fetched_at, updated_at)
-      VALUES (${region.data}, ${uid.data}, ${nickname}, ${level}, ${guildId}, ${provider},
-        ${JSON.stringify(profile)}::jsonb, ${JSON.stringify(statsPayload)}::jsonb, NOW(), NOW())
-      ON CONFLICT (region, uid) DO UPDATE SET nickname = EXCLUDED.nickname, level = EXCLUDED.level,
-        guild_id = EXCLUDED.guild_id, provider = EXCLUDED.provider, profile_payload = EXCLUDED.profile_payload,
-        stats_payload = EXCLUDED.stats_payload, fetched_at = NOW(), updated_at = NOW()
-    `;
-    await sql`
-      INSERT INTO player_snapshots (region, uid, provider, profile_payload, stats_payload)
-      SELECT ${region.data}, ${uid.data}, ${provider}, ${JSON.stringify(profile)}::jsonb, ${JSON.stringify(statsPayload)}::jsonb
-      WHERE NOT EXISTS (SELECT 1 FROM player_snapshots WHERE region = ${region.data} AND uid = ${uid.data}
-        AND profile_payload = ${JSON.stringify(profile)}::jsonb AND stats_payload = ${JSON.stringify(statsPayload)}::jsonb)
-    `;
-    return json({ success: true, provider, fetchedAt: new Date().toISOString(), cached: false, profile, br, cs });
+    const fetchedAt = new Date().toISOString();
+
+    if (sql) {
+      try {
+        await sql`
+          INSERT INTO players (region, uid, nickname, level, guild_id, provider, profile_payload, stats_payload, fetched_at, updated_at)
+          VALUES (${region.data}, ${uid.data}, ${nickname}, ${level}, ${guildId}, ${provider},
+            ${JSON.stringify(profile)}::jsonb, ${JSON.stringify(statsPayload)}::jsonb, NOW(), NOW())
+          ON CONFLICT (region, uid) DO UPDATE SET nickname = EXCLUDED.nickname, level = EXCLUDED.level,
+            guild_id = EXCLUDED.guild_id, provider = EXCLUDED.provider, profile_payload = EXCLUDED.profile_payload,
+            stats_payload = EXCLUDED.stats_payload, fetched_at = NOW(), updated_at = NOW()
+        `;
+        await sql`
+          INSERT INTO player_snapshots (region, uid, provider, profile_payload, stats_payload)
+          SELECT ${region.data}, ${uid.data}, ${provider}, ${JSON.stringify(profile)}::jsonb, ${JSON.stringify(statsPayload)}::jsonb
+          WHERE NOT EXISTS (SELECT 1 FROM player_snapshots WHERE region = ${region.data} AND uid = ${uid.data}
+            AND profile_payload = ${JSON.stringify(profile)}::jsonb AND stats_payload = ${JSON.stringify(statsPayload)}::jsonb)
+        `;
+      } catch (error) {
+        storageConfigured = false;
+        console.error("DropZone Neon write failed:", error instanceof Error ? error.message : "Unknown database error");
+      }
+    }
+
+    return json({ success: true, provider, fetchedAt, cached: false, storageConfigured, profile, br, cs });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown provider or database error";
+    const message = error instanceof Error ? error.message : "Unknown provider error";
     console.error("DropZone lookup failed:", message);
     if (staleRecord) {
       const stats = staleRecord.stats_payload as Record<string, unknown> | null;
@@ -123,6 +139,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
         fetchedAt: new Date(String(staleRecord.fetched_at)).toISOString(),
         cached: true,
         stale: true,
+        storageConfigured,
         warning: "The provider is unavailable. Showing the last stored response.",
         profile: staleRecord.profile_payload,
         br: stats?.br ?? null,
