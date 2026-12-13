@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "../../../../lib/api-security";
 import { neon } from "@neondatabase/serverless";
 import { z } from "zod";
 
@@ -18,6 +19,9 @@ async function getJson(url: URL, extraHeaders: Record<string, string> = {}) {
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<{ uid: string }> }) {
+  const limited = enforceRateLimit(request, "player-lookup", 8);
+  if (limited) return limited;
+
   const { uid: rawUid } = await context.params;
   const uid = uidSchema.safeParse(rawUid);
   const region = regionSchema.safeParse((request.nextUrl.searchParams.get("region") ?? "IND").toUpperCase());
