@@ -13,10 +13,10 @@
 
 ## Milestone 1 — Public tracker MVP
 
-- [ ] Professional responsive homepage.
-- [ ] India UID search.
-- [ ] Player profile and rank display.
-- [ ] Supported BR career statistics.
+- [x] Responsive competitive-tracker homepage foundation.\n- [x] Regional leaderboard UI and server route (experimental upstream; live verification pending).\n- [x] Provider health-check endpoint.\n- [x] Secure server-side game-asset proxy (requires asset-enabled API key).
+- [x] India UID search route and input validation (provider success still needs real UID tests).
+- [x] Player profile and rank display foundation.
+- [x] Supported BR career statistics adapter foundation.
 - [ ] Explicit missing-data states.
 - [ ] Neon persistence and 10-minute cache.
 - [ ] Provider source and last-updated labels.
@@ -55,3 +55,4 @@
 - Historical seasons before DropZone first recorded the player.
 - Any account login, account mutation, password or token collection.
 - Unverified CS statistics.
+\n## New API study status\n\n- [x] Compare documented profile/stat providers.\n- [x] Research India leaderboard sources and limitations.\n- [x] Document API-key acquisition and free-tier quotas.\n- [x] Document game-asset sources and copyright/licence cautions.\n- [ ] Confirm live India leaderboard response and provider availability.\n- [ ] Confirm live player response using consenting Indian UIDs.\n- [ ] Add dedicated Neon database and durable leaderboard/profile cache.\n
