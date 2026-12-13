@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "../../../../lib/api-security";
 import { z } from "zod";
 
 export const runtime = "nodejs";
 const idSchema = z.string().regex(/^\d{5,15}$/);
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ itemId: string }> }) {
+  const limited = enforceRateLimit(_request, "asset-proxy", 60);
+  if (limited) return limited;
+
   const { itemId } = await context.params;
   if (!idSchema.safeParse(itemId).success) return NextResponse.json({ error: "Invalid Free Fire item ID." }, { status: 400 });
   const key = process.env.FF_API_KEY;
