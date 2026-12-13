@@ -64,12 +64,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     let warning: string | undefined;
 
     if (provider === "gameskinbo") {
-      const key = process.env.GAMESKINBO_API_KEY;
-      if (!key) return json({ error: "GamesKinbo free API key is not configured. Create a free key at api.gameskinbo.com/login and add it to Vercel as GAMESKINBO_API_KEY." }, 503);
-      const infoUrl = new URL((process.env.GAMESKINBO_API_BASE_URL ?? "https://api.gameskinbo.com").replace(/\/$/, "") + "/ff-info/get");
-      infoUrl.searchParams.set("uid", uid.data);
-      infoUrl.searchParams.set("region", region.data);
-      const payload = await getJson(infoUrl, { "x-api-key": key, "User-Agent": "DropZone/1.0" }) as Record<string, unknown>;
+      const gatewayBase = (process.env.DROPZONE_DATA_API_URL ?? "https://dropzone-data-api.onrender.com").replace(/\/$/, "");
+      const gatewayUrl = new URL(gatewayBase + "/v1/player/" + encodeURIComponent(uid.data));
+      gatewayUrl.searchParams.set("region", region.data);
+      const gatewayPayload = await getJson(gatewayUrl) as Record<string, unknown>;
+      const payload = gatewayPayload.profile as Record<string, unknown> | undefined;
+      if (!payload || typeof payload !== "object") throw new Error("DropZone data gateway returned no player profile.");
       const account = payload.AccountInfo as Record<string, unknown> | undefined;
       const profileData = payload.AccountProfileInfo as Record<string, unknown> | undefined;
       if (!account || !profileData) throw new Error("GamesKinbo response did not contain AccountInfo and AccountProfileInfo.");
