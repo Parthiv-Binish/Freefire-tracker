@@ -685,3 +685,18 @@ body{background:#0a0a0b;color:#eceef1;font:14px/1.5 Inter,system-ui,sans-serif;f
 .footer{border-color:#303035;color:#959ca6}.footer-brand{font-family:'Chakra Petch',sans-serif}.footer-brand span{color:#ffba00}
 @media(max-width:850px){.home-hero{grid-template-columns:1fr;gap:28px}.topbar{flex-wrap:wrap}.topbar-search{order:3;width:100%;margin:0}.topbar-search input{flex:1;width:auto}}
 @media(max-width:600px){.topbar{gap:12px}.nav-links{display:flex;overflow-x:auto;width:100%;order:2;gap:17px}.nav-links a{white-space:nowrap}.topbar-meta{display:none}.topbar-search{order:3}.home-hero{padding:48px 0}.home-hero-graphic{height:260px}.home-search{clip-path:none}.home-search button{clip-path:none}.dz-page-intro{width:90vw}.tracker-player-hero{clip-path:none}}
+
+
+/* Free Fire-inspired homepage combat artwork */
+.home-hero-graphic{background:radial-gradient(ellipse at 56% 43%,#443416 0%,#1b1a16 38%,#101318 76%);border-color:#5a4820}
+.home-hero-graphic:before{opacity:.45}
+.graphic-grid{position:absolute;inset:0;background:linear-gradient(#ffbf2410 1px,transparent 1px),linear-gradient(90deg,#ffbf2410 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(180deg,#000,transparent 92%)}
+.graphic-orbit{position:absolute;left:52%;top:47%;border:1px solid #ffbf2440;border-radius:50%;transform:translate(-50%,-50%)}
+.graphic-orbit-a{width:290px;height:290px}
+.graphic-orbit-b{width:390px;height:180px;transform:translate(-50%,-50%) rotate(-24deg);border-color:#ffbf2425}
+.ff-hero-art{position:absolute;width:100%;height:100%;inset:0;overflow:visible;filter:drop-shadow(0 22px 30px #000b)}
+.graphic-code,.graphic-coord{color:#c5a75c}
+.graphic-code{z-index:2}
+.graphic-weapon-label{position:absolute;left:18px;bottom:17px;display:flex;align-items:center;gap:8px;color:#e8d49d;font:8px var(--mono);letter-spacing:.13em}
+.graphic-weapon-label span{width:6px;height:6px;background:#ffbf24;box-shadow:0 0 12px #ffbf24}
+@media(max-width:600px){.home-hero-graphic{height:290px}.ff-hero-art{transform:scale(1.05);transform-origin:center}.graphic-orbit-a{width:220px;height:220px}.graphic-orbit-b{width:290px;height:145px}}
