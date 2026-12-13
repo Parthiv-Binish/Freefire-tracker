@@ -14,7 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <header className="topbar">
       <Link className="brand" href="/" aria-label="DropZone home"><span className="brand-mark">D<span>Z</span></span><span className="brand-name">DROPZONE<span className="brand-dot">.</span></span></Link>
       <nav className="nav-links" aria-label="Main navigation"><Link href="/">Tracker</Link><Link href="/#leaderboards">Leaderboards</Link><Link href="/#features">Features</Link><Link href="/#about">About</Link></nav>
-      <div className="topbar-meta"><span className="status-dot" /> INDIA REGION</div>
+      <div className="topbar-meta"><span className="status-dot" /> INDIA REGION / BETA</div>
     </header>
     <main>{children}</main>
     <footer className="footer"><Link className="footer-brand" href="/">DROPZONE<span>.</span></Link><p>Independent community project. Not affiliated with Garena or Free Fire. <a href="https://github.com/ShahGCreator/icon" target="_blank" rel="noreferrer">Free Fire icons by Shah G Creator</a>.</p><span>© {new Date().getFullYear()} DropZone</span></footer>
