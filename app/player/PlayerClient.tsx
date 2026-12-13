@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, ShieldAlert, Swords, UserRound, Activity } from "lucide-react";
 
 type ApiResult = {
-  success?: boolean; provider?: string; fetchedAt?: string; cached?: boolean;
+  success?: boolean; provider?: string; fetchedAt?: string; cached?: boolean; stale?: boolean;
   profile?: Record<string, unknown>; br?: Record<string, unknown>; cs?: Record<string, unknown>;
   error?: string; message?: string;
 };
@@ -21,7 +21,7 @@ function Stat({ label, value }: { label: string; value: unknown }) {
 export default function PlayerClient({ uid, region }: { uid: string; region: string }) {
   const [data, setData] = useState<ApiResult | null>(null);
   const [loading, setLoading] = useState(true);
-  async function load() {
+  const load = useCallback(async () => {
     if (!/^\d{5,15}$/.test(uid)) { setData({ error: "Enter a valid player UID containing 5–15 digits." }); setLoading(false); return; }
     setLoading(true);
     try {
@@ -30,8 +30,8 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       setData(response.ok ? json : { error: json.error ?? "Player data is currently unavailable.", message: json.message });
     } catch { setData({ error: "Unable to reach DropZone. Please try again." }); }
     finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); }, [uid, region]);
+  }, [uid, region]);
+  useEffect(() => { void load(); }, [load]);
   const profile = data?.profile;
   const basic = (profile?.basicinfo ?? profile?.basicInfo ?? profile) as Record<string, unknown> | undefined;
   const br = (data?.br?.data ?? data?.br) as Record<string, unknown> | undefined;
@@ -49,7 +49,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
     data?.error ? <div className="state-panel error-state"><ShieldAlert size={30} /><h2>Player data unavailable</h2><p>{data.error}</p><small>{data.message}</small><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> TRY AGAIN</button></div> :
     <>
       <div className="profile-banner"><div className="profile-avatar"><UserRound size={36} /></div><div className="profile-identity"><span>INDIA SERVER / PROVIDER RESPONSE</span><h2>{String(nickname ?? "Unknown player")}</h2><p>UID {uid} · Level {show(level)}</p></div><div className="profile-ranks"><div><span>BR RANK</span><strong>{show(brRank)}</strong></div><div><span>CS RANK</span><strong>{show(csRank)}</strong></div></div></div>
-      <div className="data-meta"><span><i /> SOURCE: {data?.provider ?? "Configured provider"}</span><span>{data?.cached ? "CACHED RESPONSE" : "FRESH PROVIDER RESPONSE"}</span><span>UPDATED {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "UNKNOWN"}</span></div>
+      <div className="data-meta"><span><i /> SOURCE: {data?.provider ?? "Configured provider"}</span><span>{data?.stale ? "STALE CACHED DATA" : data?.cached ? "CACHED RESPONSE" : "FRESH PROVIDER RESPONSE"}</span><span>UPDATED {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "UNKNOWN"}</span></div>
       <div className="stats-section-title"><div><Activity size={17} /><h3>BATTLE ROYALE / CAREER</h3></div><span>PROVIDER-SUPPORTED FIELDS</span></div>
       {[{ name: "SOLO", stats: brSolo }, { name: "DUO", stats: brDuo }, { name: "SQUAD", stats: brSquad }].map((mode) =>
         <section className="mode-panel" key={mode.name}><div className="mode-title"><Swords size={16} /><h4>{mode.name}</h4></div>
