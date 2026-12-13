@@ -2,77 +2,60 @@
 
 ## Overview
 
-DropZone uses a single Next.js application with server-side route handlers. The browser never receives the external Free Fire provider key or Neon connection string.
+DropZone uses a Next.js frontend and API routes on Vercel, a private FastAPI provider gateway on Render, and Neon PostgreSQL for durable player data.
 
 ```text
 Browser
-  └── Next.js UI (Vercel)
-        ├── Server Components / Client Components
-        └── Route Handler: /api/players/[uid]
-              ├── Validate UID + region
-              ├── Read fresh cached record from Neon
-              ├── Provider adapter (server-side HTTP)
-              ├── Normalize and validate provider response
-              └── Persist player + immutable snapshot
-                    └── Neon PostgreSQL
+  └── Next.js UI + API routes (Vercel)
+        ├── Validate UID + region
+        ├── Read fresh cached player from Neon
+        ├── Call Render FastAPI /v1/player/{uid}
+        │     └── GamesKinbo API (key stored only on Render)
+        ├── Normalize and validate provider response
+        └── Persist player + immutable snapshots
+              └── Neon PostgreSQL
 ```
 
-## Stack decisions
+Vercel authenticates to Render with a server-side bearer token. Neither the GamesKinbo key nor the gateway token is exposed to browser code.
 
-- Next.js App Router + TypeScript: UI and API routes in one deployment.
-- Neon PostgreSQL: persistent records and historical snapshots.
-- `@neondatabase/serverless`: serverless-friendly Postgres driver.
-- Zod: validate environment variables and request parameters.
-- Plain CSS: custom visual system; no Tailwind.
-- Vercel: deploy the Next.js app.
+## Stack
 
-This avoids a separate always-on API host for the first release. Neon is the database, not a browser-facing REST API. All SQL runs on the server.
+- Next.js App Router + TypeScript on Vercel.
+- FastAPI + httpx on Render.
+- GamesKinbo Free Fire Info API as the player profile provider.
+- Neon PostgreSQL for profiles, snapshots and tracked-player leaderboards.
+- Zod for request validation and plain CSS for the interface.
 
 ## Request lifecycle
 
-1. Accept a UID and region from the browser.
-2. Validate UID as a numeric string (never cast it to a JavaScript number).
-3. Check Neon for a recent cached record.
-4. If the record is fresh, return it with its original retrieval timestamp.
-5. Otherwise call the configured provider adapter from the server.
-6. Validate the response shape and required identity fields.
-7. Upsert the current player record and append a snapshot.
-8. Return normalized data and source metadata.
+1. Browser requests `/api/players/{uid}?region=IND`.
+2. Vercel validates UID and region.
+3. Vercel returns a fresh Neon cached record when available.
+4. On cache miss, Vercel calls Render `/v1/player/{uid}` using `DROPZONE_DATA_API_URL` and `DROPZONE_GATEWAY_TOKEN`.
+5. Render validates the bearer token, then calls GamesKinbo using its server-side `GAMESKINBO_API_KEY`.
+6. Render caches provider responses in-process for the configured 300-second default TTL.
+7. Vercel validates the returned UID, normalizes the profile and stores it plus an immutable snapshot in Neon.
 
-If a provider call fails, return a controlled error. A stale cached record may be returned only with `stale: true` and its original `fetchedAt` timestamp.
+If the provider fails, Vercel may return a last-known Neon record only with an explicit stale marker. Unsupported match history or global leaderboard data is never fabricated.
 
-## Provider adapter contract
+## Environment variables
 
-Each provider must implement the same internal interface:
+### Vercel
+- `DROPZONE_DATA_API_URL=https://dropzone-data-api.onrender.com`
+- `DROPZONE_GATEWAY_TOKEN`: must exactly match the Render service value.
+- `DATABASE_URL`: Neon pooled connection string.
+- `DROPZONE_ADMIN_TOKEN`: protects admin-only diagnostics.
 
-- `getPlayerProfile(uid, region)`
-- `getCareerStats(uid, region)`
-- `searchPlayersByNickname(query, region)` (optional; only enabled when provider capability is verified)
+### Render
+- `GAMESKINBO_API_KEY`: GamesKinbo API credential.
+- `DROPZONE_GATEWAY_TOKEN`: private gateway bearer secret; must match Vercel.
+- Optional `PROFILE_CACHE_SECONDS` (default 300).
 
-A provider adapter returns raw payloads plus normalized fields. Unsupported capabilities must be explicit; never fill gaps with fabricated values.
+Never expose any of these values through `NEXT_PUBLIC_*` variables or commit them to Git.
 
-## Cache policy
+## Capabilities and limitations
 
-Initial application cache TTL: 10 minutes for profile and career data. This is a DropZone policy, not a promise from the upstream provider. Tune only after measuring provider limits and freshness.
-
-- Deduplicate simultaneous refreshes for the same UID/region where practical.
-- Apply per-IP and global request limits before calling the provider.
-- Record provider failures and quota responses without storing them as player data.
-- Never run a full-population refresh job; there is no verified complete player index.
-
-## Neon connection policy
-
-- Use the pooled Neon connection string for application traffic.
-- Use the direct/unpooled connection string for migrations.
-- Store both only in local/deployment secret configuration.
-- Keep schema changes as committed SQL migrations.
-- Do not expose Neon credentials or query Neon directly from browser code.
-
-## Deployment
-
-- Vercel hosts the Next.js app and server-side route handlers.
-- Neon hosts PostgreSQL.
-- GitHub stores source and migrations.
-- Provider credentials are configured as Vercel environment variables.
-
-Free-tier plans are suitable for a development/public beta, not a guaranteed commercial SLA. Review current usage limits before launch.
+- Player profile and BR/CS rank fields come from GamesKinbo.
+- Career match totals/history are unavailable unless the optional career provider is configured and verified.
+- Leaderboards rank players actually tracked by DropZone in Neon; they are not represented as global Garena rankings.
+- Render's in-process cache is best-effort and resets on service restarts. Neon remains the durable cache and history store.
