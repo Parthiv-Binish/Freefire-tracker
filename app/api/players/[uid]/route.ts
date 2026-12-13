@@ -13,7 +13,7 @@ async function getJson(url: URL, extraHeaders: Record<string, string> = {}) {
   const response = await fetch(url, { headers: { Accept: "application/json", ...extraHeaders }, signal: AbortSignal.timeout(15000), next: { revalidate: 600 } });
   if (!response.ok) {
     const detail = await response.json().catch(() => null) as Record<string, unknown> | null;
-    throw new Error(typeof detail?.error === "string" ? detail.error : "Provider returned HTTP " + response.status);
+    throw new Error(typeof detail?.error === "string" ? detail.error : typeof detail?.detail === "string" ? detail.detail : "Provider returned HTTP " + response.status);
   }
   return response.json();
 }
@@ -304,6 +304,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
         cs: stats?.cs ?? null,
       });
     }
-    return json({ error: "Player data is temporarily unavailable.", message: "The upstream data service did not complete this request." }, 502);
+    return json({ error: "Player data is temporarily unavailable.", message, provider: process.env.FF_PROVIDER || "gameskinbo" }, 502);
   }
 }
