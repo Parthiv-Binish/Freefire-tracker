@@ -1,57 +1,58 @@
 # Free Fire data-source research
 
-Research snapshot: 13 December 2026. This document records source suitability, not an endorsement.
+Research snapshot: 13 December 2026.
 
 ## Current decision
 
-- **Player profile and career stats:** Free Fire Community API is the preferred documented source. It requires a server-side API key. No production key is currently configured in DropZone.
-- **No-key profile candidates:** FreeFireInfo and NFTOKEN both returned HTTP 404 during live production tests. They are not selected.
-- **Global India leaderboard:** no verified working public provider was found. FreeFire FWX returned HTTP 404. HL Gaming documents a BR/CS Top-100 API but says the service is paused and India is unavailable.
-- **DropZone leaderboard:** implemented as a Neon-backed BR/CS ranking of players whose real profiles have been successfully tracked on DropZone. It is not the global Garena Top 100.
-- **Game art:** a community GitHub CDN is used for selected player/item icons with attribution. The repository licence does not automatically grant rights to Garena-owned game artwork; see asset notes.
+- **Primary profile/rank provider:** GamesKinbo Free Fire Info API. Its homepage advertises a free plan with 100 requests/month, 5 requests/minute and no credit card. It supports India and returns account, BR/CS rank points, guild, pet and equipped-item data.
+- **Optional career-stat provider:** Free Fire Community API. It documents BR Solo/Duo/Squad career statistics, but production access requires a Trial Pass or paid plan; the free Trial is playground-only.
+- **DropZone leaderboard:** Neon-backed BR/CS ranking of real profiles tracked on DropZone. This is not the global Garena Top 100.
+- **Global India Top-100:** no verified working public source was found. HL Gaming says its API is paused and India is unavailable; FreeFire FWX returned 404.
+- **Assets:** selected item/avatar icons load from the ShahGCreator GitHub CDN with attribution. Game art rights remain with their respective owners; see FREEFIRE-ASSETS.md.
 
 ## Provider summary
 
-| Provider | Data | Authentication / cost | Live result | Decision |
+| Provider | Data | Free access / authentication | Live result | Decision |
 |---|---|---|---|---|
-| Free Fire Community API | Profile, rank, guild, BR career stats, images | API key; Trial playground is not production access; limited Trial Pass and paid quota plans | Not tested because no key is configured | Preferred documented player provider |
-| FreeFireInfo (PRINCE-LKTEAM) | Profile, BR/CS career stats, search | README advertises no-key Render host | HTTP 404 from production backend | Rejected |
-| NFTOKEN | Profile and ban-check data | README advertises no-key access | HTTP 404 from production backend | Rejected |
-| FreeFire FWX | BR/CS stats and regional leaderboard docs | Public beta host | HTTP 404 / APP_NOT_FOUND | Rejected |
-| HL Gaming Top-100 | BR/CS Top-100 | API key; docs list 25 free requests/day | Provider says API paused and India unavailable | Not viable for India today |
-| FFDATA | Player details; overview claims regional leaderboard | Bearer key and credit-based billing | No key; no verifiable public Top-100 endpoint found | Candidate only; do not buy credits until vendor confirms endpoint and quota |
-| SiamBhau FreeFireApi | Player info/stats and account actions | Key workflow; documented base URL is HTTP | Not tested | Rejected for production because documented transport is not HTTPS and API includes account/token operations |
-| WalkerZ hosted API | BR/CS leaderboards | Public service uses account credential/token pool in source | Not tested | Rejected; DropZone will not use or collect game credentials |
+| GamesKinbo | Profile, BR/CS rank points, guild, pet, equipment | Free key; 100 calls/month, 5/min, no card | Not tested; no key configured | Primary |
+| Free Fire Community API | Profile, BR Solo/Duo/Squad stats, assets | Playground only; production Trial Pass/paid quotas | Not tested; no key configured | Optional career stats |
+| FreeFireInfo / PRINCE-LKTEAM | Profile, BR/CS stats | Public Render host | HTTP 404 | Rejected |
+| NFTOKEN | Profile / ban check | No-key claim | HTTP 404 | Rejected |
+| FreeFire FWX | Regional leaderboard | Public beta host | HTTP 404 / APP_NOT_FOUND | Rejected |
+| HL Gaming Top-100 | BR/CS Top-100 | API key; docs list 25 free calls/day | API paused; India unavailable | Not viable for India today |
+| FFDATA | Player details; overview claims leaderboard | Bearer key, credit-based | No key; exact Top-100 route not verified | Candidate only |
+| SiamBhau | Player/stats/account endpoints | Key workflow, documented base is HTTP | Not tested | Rejected for production |
+| WalkerZ | BR/CS leaderboard | Source uses UID/password token pool | Not tested | Rejected; no game credentials used |
 
 ## Production smoke tests
 
 On 13 December 2026, the deployed DropZone backend was called directly:
 
-- freefireinfo-zy9l.onrender.com profile/stat routes: HTTP 404.
-- freefirefwx-beta.squareweb.app version and India leaderboard routes: HTTP 404, APP_NOT_FOUND.
-- api2.nftoken.info health/profile routes: HTTP 404.
-- Free Fire Community API: not tested; no API key was configured.
-- Neon: Vercel environment contains empty integration placeholders; no working DATABASE_URL is configured.
+- FreeFireInfo profile/stat routes: HTTP 404.
+- FreeFire FWX version and India leaderboard routes: HTTP 404 / APP_NOT_FOUND.
+- NFTOKEN health/profile routes: HTTP 404.
+- GamesKinbo: not tested because no key is configured.
+- Free Fire Community API: not tested because no key is configured.
+- Neon: no working DATABASE_URL is configured.
 
-These tests are why DropZone no longer silently assumes a no-key provider is operational.
+## Free GamesKinbo key setup
 
-## Free Fire Community API key setup
+1. Open https://api.gameskinbo.com/login.
+2. Register/sign in.
+3. Select the Free plan (provider homepage says no card required).
+4. Copy the API key.
+5. Add GAMESKINBO_API_KEY in Vercel project Environment Variables for Production.
+6. Keep FF_PROVIDER=gameskinbo and redeploy.
+7. Test a real India UID at /api/provider-health?uid=YOUR_UID&region=IND.
 
-1. Open https://developers.freefirecommunity.com/en/pricing.
-2. Review the Trial Pass and monthly quota plans.
-3. Register/sign in to the developer platform.
-4. Create an API key in the dashboard.
-5. Add it to Vercel as FF_API_KEY for Production and Preview. Do not put it in client-side code or commit it to GitHub.
-6. Use FF_PROVIDER=community.
-7. Test with a real Indian UID through /api/provider-health?uid=YOUR_UID&region=IND.
-
-Current published documentation describes a playground-only Trial (not production), a limited Trial Pass, a Beginner quota of 3,000 requests/month and Developer quota of 12,000/month. The current pricing page does not clearly expose an INR price in its plan table. Check the dashboard before purchasing.
+The homepage lists 100 calls/month and 5/minute; use the dashboard usage counter as the final quota authority. Never expose the key in GitHub or browser code.
 
 ## What DropZone can honestly provide
 
-- Player profile and supported BR career statistics once the documented API key is configured.
-- BR/CS tracked-player leaderboards once Neon is connected and real profiles have been stored.
-- No official global India Top-100 ranking until a provider offers a live, documented, permitted India endpoint.
-- No match-by-match history until a provider exposes a supported match-history feed.
+- Profile, account level, likes, guild, BR/CS rank points and equipped items with GamesKinbo.
+- BR Solo/Duo/Squad career stats if the optional Free Fire Community API is configured.
+- BR/CS tracked-player rankings after Neon is connected and real profiles have been stored.
+- No global India Top-100 ranking until a provider offers a live, documented, permitted endpoint.
+- No match-by-match history until a provider exposes a supported feed.
 
-See the full API study and Free Fire assets and licensing for the detailed evaluation.
+See API-STUDY-2026-12.md for the detailed comparison and FREEFIRE-ASSETS.md for asset sources/licensing.
