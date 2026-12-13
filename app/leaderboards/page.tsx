@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Crosshair } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Leaderboard from "@/components/Leaderboard";
 
 export const metadata: Metadata = { title: "Leaderboards", description: "Explore DropZone tracked Free Fire BR and CS player rankings." };
