@@ -8,9 +8,12 @@ const uidSchema = z.string().regex(/^\d{5,15}$/);
 const regionSchema = z.enum(["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "RU", "TH", "TW", "VN", "CIS"]);
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-async function getJson(url: URL) {
-  const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000), cache: "no-store" });
-  if (!response.ok) throw new Error("Provider returned HTTP " + response.status);
+async function getJson(url: URL, extraHeaders: Record<string, string> = {}) {
+  const response = await fetch(url, { headers: { Accept: "application/json", ...extraHeaders }, signal: AbortSignal.timeout(15000), cache: "no-store" });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null) as Record<string, unknown> | null;
+    throw new Error(typeof detail?.error === "string" ? detail.error : "Provider returned HTTP " + response.status);
+  }
   return response.json();
 }
 
@@ -54,12 +57,71 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   }
 
   try {
-    const provider = process.env.FF_PROVIDER || "community";
+    const provider = process.env.FF_PROVIDER || "gameskinbo";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown> | null;
     let cs: Record<string, unknown> | null = null;
 
-    if (provider === "nftoken") {
+    if (provider === "gameskinbo") {
+      const key = process.env.GAMESKINBO_API_KEY;
+      if (!key) return json({ error: "GamesKinbo free API key is not configured. Create a free key at api.gameskinbo.com/login and add it to Vercel as GAMESKINBO_API_KEY." }, 503);
+      const infoUrl = new URL((process.env.GAMESKINBO_API_BASE_URL ?? "https://api.gameskinbo.com").replace(/\/$/, "") + "/ff-info/get");
+      infoUrl.searchParams.set("uid", uid.data);
+      infoUrl.searchParams.set("region", region.data);
+      const payload = await getJson(infoUrl, { "x-api-key": key, "User-Agent": "DropZone/1.0" }) as Record<string, unknown>;
+      const account = payload.AccountInfo as Record<string, unknown> | undefined;
+      const profileData = payload.AccountProfileInfo as Record<string, unknown> | undefined;
+      if (!account || !profileData) throw new Error("GamesKinbo response did not contain AccountInfo and AccountProfileInfo.");
+      const equipped = (payload.EquippedItemsInfo ?? {}) as Record<string, unknown>;
+      const guild = payload.GuildInfo as Record<string, unknown> | undefined;
+      profile = {
+        basicInfo: {
+          accountId: account.AccountID ?? uid.data,
+          nickname: account.AccountName,
+          level: account.AccountLevel,
+          region: account.AccountRegion,
+          rank: profileData.BrMaxRank,
+          maxRank: profileData.BrMaxRank,
+          rankingPoints: profileData.BrRankPoint,
+          csRank: profileData.CsMaxRank,
+          csMaxRank: profileData.CsMaxRank,
+          csRankingPoints: profileData.CsRankPoint,
+          liked: account.AccountLikes,
+          seasonId: account.AccountSeasonId,
+          exp: account.AccountEXP,
+          headPic: equipped.EquippedAvatarId,
+          bannerId: equipped.EquippedBannerId,
+          createTime: account.AccountCreateTime,
+          lastLogin: account.AccountLastLogin,
+        },
+        profileInfo: {
+          avatarId: equipped.EquippedAvatarId,
+          bannerId: equipped.EquippedBannerId,
+          clothes: equipped.EquippedOutfit ?? [],
+          weapons: equipped.EquippedWeapon ?? [],
+          skills: equipped.EquippedSkills ?? [],
+          bpBadges: equipped.EquippedBPBadges,
+          bpId: equipped.EquippedBPID,
+          showBrRank: profileData.ShowBrRank,
+          showCsRank: profileData.ShowCsRank,
+          title: profileData.Title,
+        },
+        clanBasicInfo: guild ? {
+          clanId: guild.GuildID,
+          clanName: guild.GuildName,
+          clanLevel: guild.GuildLevel,
+          memberNum: guild.GuildMember,
+          guildOwner: guild.GuildOwner,
+        } : undefined,
+        clanLeaderInfo: payload.GuildOwnerInfo ?? {},
+        petInfo: payload.PetInfo ?? {},
+        socialInfo: payload.SocialInfo ?? {},
+        creditScoreInfo: payload.CreditScoreInfo ?? {},
+        providerData: payload,
+      };
+      br = null;
+      cs = null;
+    } else if (provider === "nftoken") {
       const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\/$/, "");
       const infoUrl = new URL(base + "/get");
       infoUrl.searchParams.set("uid", uid.data);
