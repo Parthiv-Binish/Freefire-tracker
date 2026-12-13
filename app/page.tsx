@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, BarChart3, Crosshair, Database, Search, ShieldCheck, Swords, Trophy } from "lucide-react";
 
 export default function HomePage() {
@@ -38,6 +39,6 @@ export default function HomePage() {
       <div className="manifesto-mark"><Database size={22} /></div><div className="manifesto-content"><div className="eyebrow"><span className="eyebrow-line" /> OUR STANDARD</div><h2>No fake stats.<br /><span>No guesswork.</span></h2><p>DropZone displays data returned by its configured provider and records when it was retrieved. If a field is unavailable, we say so. Historical progression begins when a player is first recorded — never before.</p></div>
       <div className="manifesto-side"><span>DATA INTEGRITY</span><strong>01—04</strong><small>THE DROPZONE STANDARD</small></div>
     </section>
-    <section className="bottom-cta section-wrap"><div><div className="eyebrow"><span className="eyebrow-line" /> READY WHEN YOU ARE</div><h2>Put your UID<br />on the <span>board.</span></h2></div><a href="/" className="cta-link">TRACK A PLAYER <ArrowUpRight size={18} /></a></section>
+    <section className="bottom-cta section-wrap"><div><div className="eyebrow"><span className="eyebrow-line" /> READY WHEN YOU ARE</div><h2>Put your UID<br />on the <span>board.</span></h2></div><Link href="/" className="cta-link">TRACK A PLAYER <ArrowUpRight size={18} /></Link></section>
   </>;
 }
