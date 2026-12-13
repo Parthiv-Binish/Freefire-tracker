@@ -67,7 +67,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       const gatewayBase = (process.env.DROPZONE_DATA_API_URL ?? "https://dropzone-data-api.onrender.com").replace(/\/$/, "");
       const gatewayUrl = new URL(gatewayBase + "/v1/player/" + encodeURIComponent(uid.data));
       gatewayUrl.searchParams.set("region", region.data);
-      gatewayUrl.searchParams.set("include_career", "true");
+      gatewayUrl.searchParams.set("include_career", "false");
       const gatewayPayload = await getJson(gatewayUrl) as Record<string, unknown>;
       const payload = gatewayPayload.profile as Record<string, unknown> | undefined;
       if (!payload || typeof payload !== "object") throw new Error("DropZone data gateway returned no player profile.");
