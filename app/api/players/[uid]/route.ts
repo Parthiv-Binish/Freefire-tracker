@@ -70,9 +70,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     if (provider === "gameskinbo") {
       const gatewayBase = (process.env.DROPZONE_DATA_API_URL ?? "https://dropzone-data-api.onrender.com").replace(/\/$/, "");
       const gatewayUrl = new URL(gatewayBase + "/v1/player/" + encodeURIComponent(uid.data));
+      const gatewayToken = process.env.DROPZONE_GATEWAY_TOKEN;
+      if (!gatewayToken) return json({ error: "Player data gateway is not configured." }, 503);
       gatewayUrl.searchParams.set("region", region.data);
       gatewayUrl.searchParams.set("include_career", "false");
-      const gatewayPayload = await getJson(gatewayUrl) as Record<string, unknown>;
+      const gatewayPayload = await getJson(gatewayUrl, { Authorization: "Bearer " + gatewayToken }) as Record<string, unknown>;
       const payload = gatewayPayload.profile as Record<string, unknown> | undefined;
       if (!payload || typeof payload !== "object") throw new Error("DropZone data gateway returned no player profile.");
       const account = payload.AccountInfo as Record<string, unknown> | undefined;
@@ -294,6 +296,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
         cs: stats?.cs ?? null,
       });
     }
-    return json({ error: "Player data is temporarily unavailable.", message }, 502);
+    return json({ error: "Player data is temporarily unavailable.", message: "The upstream data service did not complete this request." }, 502);
   }
 }
