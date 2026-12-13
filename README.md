@@ -77,7 +77,7 @@ Never commit `.env.local`, database URLs or API keys.
 - `GET /api/provider-health` — upstream health check.
 - `GET /api/assets/:itemId` — server-side Free Fire asset proxy (requires a provider key and an asset-enabled plan).
 
-The global India Top-100 feed is currently unavailable from researched public providers. DropZone therefore uses a database-backed tracked-player leaderboard when Neon is connected. No mock ranking entries are included.
+GamesKinbo is the primary free profile/rank provider (100 calls/month, 5/minute, no card) once GAMESKINBO_API_KEY is configured. The optional Free Fire Community API can provide BR career stats. The global India Top-100 feed is currently unavailable from researched public providers, so DropZone uses a database-backed tracked-player leaderboard when Neon is connected. No mock ranking entries are included.
 
 ## Documentation
 
