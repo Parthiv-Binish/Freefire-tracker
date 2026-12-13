@@ -54,7 +54,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
   }
 
   try {
-    const provider = process.env.FF_PROVIDER || (process.env.FF_API_KEY ? "community" : "nftoken");
+    const provider = process.env.FF_PROVIDER || "community";
     let profile: Record<string, unknown>;
     let br: Record<string, unknown> | null;
     let cs: Record<string, unknown> | null = null;
