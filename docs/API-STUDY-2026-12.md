@@ -132,14 +132,14 @@ The deployed Vercel backend was queried directly on 13 December 2026:
 - NFTOKEN health/profile routes: HTTP 404.
 - GamesKinbo: not live-tested because no API key is configured.
 - Free Fire Community API: not live-tested because no API key is configured.
-- Neon: no working DATABASE_URL is configured.
+- Neon: Vercel Marketplace provisioned a dedicated free Neon project; initial schema migration applied and public tables verified.
 
 The Vercel backend itself is reachable and returns structured errors. Provider credentials and database provisioning remain the blockers.
 
 ## 7. What is needed to complete the live product
 
 1. Create a free GamesKinbo key and configure GAMESKINBO_API_KEY in Vercel.
-2. Connect a dedicated Neon database and apply database/migrations/0001_initial.sql.
+2. Neon is now connected and the initial migration is applied; verify the deployed connection using /api/provider-health.
 3. Test at least five consenting Indian UIDs.
 4. Confirm GamesKinbo's terms for caching, persistence and public display.
 5. Add Free Fire Community API only if BR Solo/Duo/Squad match stats are needed beyond GamesKinbo rank/profile data.
