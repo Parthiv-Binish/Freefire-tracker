@@ -61,11 +61,18 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
 
     if (provider === "nftoken") {
       const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\/$/, "");
-      const infoUrl = new URL(base + "/player-info");
+      const infoUrl = new URL(base + "/get");
       infoUrl.searchParams.set("uid", uid.data);
-      const payload = await getJson(infoUrl) as Record<string, unknown>;
-      const account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
-      if (!account) throw new Error("NFTOKEN provider returned no AccountInfo object.");
+      infoUrl.searchParams.set("region", region.data);
+      let payload = await getJson(infoUrl) as Record<string, unknown>;
+      let account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
+      if (!account) {
+        const fallbackUrl = new URL(base + "/player-info");
+        fallbackUrl.searchParams.set("uid", uid.data);
+        payload = await getJson(fallbackUrl) as Record<string, unknown>;
+        account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
+      }
+      if (!account) throw new Error("NFTOKEN provider returned no AccountInfo object (keys: " + Object.keys(payload).join(", ") + ").");
       const profileInfo = (payload.AccountProfileInfo ?? payload.accountProfileInfo) as Record<string, unknown> | undefined;
       const guild = (payload.GuildInfo ?? payload.guildInfo) as Record<string, unknown> | undefined;
       profile = {
