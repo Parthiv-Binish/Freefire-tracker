@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const uidSchema = z.string().regex(/^\\d{5,15}$/);
+const uidSchema = z.string().regex(/^\d{5,15}$/);
 const regionSchema = z.enum(["IND", "SG", "BR", "US", "BD", "ID", "ME", "PK", "RU", "TH", "TW", "VN", "CIS"]);
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     let cs: Record<string, unknown> | null = null;
 
     if (provider === "freefireinfo") {
-      const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\\/$/, "");
+      const base = (process.env.FF_FREEFIREINFO_BASE_URL ?? "https://freefireinfo-zy9l.onrender.com").replace(/\/$/, "");
       const profileUrl = new URL(base + "/api/v1/player-profile");
       profileUrl.searchParams.set("uid", uid.data);
       profileUrl.searchParams.set("server", region.data);
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       profile = responses[0] as Record<string, unknown>;
       br = responses[1] as Record<string, unknown>;
     } else if (provider === "community") {
-      const base = (process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\\/$/, "");
+      const base = (process.env.FF_API_BASE_URL ?? "https://developers.freefirecommunity.com/api/v1").replace(/\/$/, "");
       const key = process.env.FF_API_KEY;
       if (!key) return json({ error: "Free Fire Community API key is not configured." }, 503);
       const headers = { "x-api-key": key, "User-Agent": process.env.FF_API_USER_AGENT ?? "DropZone/0.1", Accept: "application/json" };
