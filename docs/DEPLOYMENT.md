@@ -22,6 +22,8 @@ See [Neon setup](NEON-SETUP.md) and [data-source research](DATA-SOURCES.md).
 
 Required:
 - `DATABASE_URL`: Neon pooled connection string.
+- `DROPZONE_GATEWAY_TOKEN`: generate a random 32+ byte secret and set the exact same value in Vercel and Render. The Next.js player route sends it to the private FastAPI gateway.
+- `DROPZONE_ADMIN_TOKEN`: separate random 32+ byte secret for admin-only provider diagnostics in Vercel.
 
 For the experimental GitHub-discovered provider:
 - `FF_PROVIDER=freefireinfo`
@@ -34,6 +36,16 @@ For the documented provider:
 - `FF_API_USER_AGENT`
 
 Never add secrets to `NEXT_PUBLIC_*` variables or commit them to Git.
+
+For Windows PowerShell, generate each secret separately with:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToHexString($bytes).ToLower()
+```
+
+Set `DROPZONE_GATEWAY_TOKEN` in both Vercel and Render. Set `DROPZONE_ADMIN_TOKEN` in Vercel only. Do not paste either value into chat or commit it.
 
 ## Verification after deploy
 
