@@ -108,13 +108,17 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
 
   const profile = data?.profile;
   const basic = bag(pick(profile, "basicinfo", "basicInfo")) ?? profile;
-  const clan = bag(pick(profile, "clanbasicinfo", "clanBasicInfo"));\n  const pet = bag(pick(profile, "petInfo", "petinfo"));\n  const credit = bag(pick(profile, "creditScoreInfo", "creditScoreinfo"));\n  const guildLeader = bag(pick(profile, "clanLeaderInfo", "guildOwnerInfo"));
+  const clan = bag(pick(profile, "clanbasicinfo", "clanBasicInfo"));
+  const pet = bag(pick(profile, "petInfo", "petinfo"));
+  const credit = bag(pick(profile, "creditScoreInfo", "creditScoreinfo"));
+  const guildLeader = bag(pick(profile, "clanLeaderInfo", "guildOwnerInfo"));
   const profileInfo = bag(pick(profile, "profileInfo", "profileinfo"));
   const avatarId = pick(basic, "headPic", "headpic", "avatarId", "avatarid") ?? pick(profileInfo, "avatarId", "avatarid");
   const clothesValue = pick(profileInfo, "clothes");
   const clothes = Array.isArray(clothesValue) ? clothesValue : bag(clothesValue) && Array.isArray(bag(clothesValue)?.ids) ? bag(clothesValue)?.ids as unknown[] : [];
   const weaponSkins = pick(basic, "weaponskinshows", "weaponSkinShows");
-  const weaponItems = pick(profileInfo, "weapons");\n  const assetIds = [...clothes, ...(Array.isArray(weaponItems) ? weaponItems : []), ...(clothes.length ? [] : Array.isArray(weaponSkins) ? weaponSkins : [])];
+  const weaponItems = pick(profileInfo, "weapons");
+  const assetIds = [...clothes, ...(Array.isArray(weaponItems) ? weaponItems : []), ...(clothes.length ? [] : Array.isArray(weaponSkins) ? weaponSkins : [])];
   const br = data?.br;
   const cs = data?.cs;
   const selected = tab === "BR" ? br : cs;
@@ -122,7 +126,15 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const nickname = pick(basic, "nickname", "name");
   const level = pick(basic, "level", "accountlevel");
   const likes = pick(basic, "liked", "likes", "accountlikes");
-  const guildName = pick(clan, "clanname", "clanName", "name");\n  const guildLevel = pick(clan, "clanLevel", "guildLevel");\n  const guildMembers = pick(clan, "memberNum", "guildMember");\n  const seasonId = pick(basic, "seasonId", "seasonid");\n  const accountCreated = pick(basic, "createTime", "createAt", "accountCreateTime");\n  const lastLogin = pick(basic, "lastLogin", "lastLoginAt", "accountLastLogin");\n  const petName = pick(pet, "name", "petName");\n  const petLevel = pick(pet, "level", "petLevel");\n  const creditScore = pick(credit, "creditScore");
+  const guildName = pick(clan, "clanname", "clanName", "name");
+  const guildLevel = pick(clan, "clanLevel", "guildLevel");
+  const guildMembers = pick(clan, "memberNum", "guildMember");
+  const seasonId = pick(basic, "seasonId", "seasonid");
+  const accountCreated = pick(basic, "createTime", "createAt", "accountCreateTime");
+  const lastLogin = pick(basic, "lastLogin", "lastLoginAt", "accountLastLogin");
+  const petName = pick(pet, "name", "petName");
+  const petLevel = pick(pet, "level", "petLevel");
+  const creditScore = pick(credit, "creditScore");
   const brPoints = num(pick(basic, "rankingpoints", "rankingPoints", "brRankPoint"));
   const csPoints = num(pick(basic, "csrankingpoints", "csRankingPoints", "csRankPoint"));
   const rank = tab === "BR" ? brRankName(brPoints) ?? fmt(pick(basic, "rank", "brRank")) : csRankName(csPoints) ?? fmt(pick(basic, "csrank", "csRank"));
