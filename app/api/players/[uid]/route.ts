@@ -68,30 +68,28 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
     let warning: string | undefined;
 
     if (provider === "gameskinbo") {
-      // Call the documented GamesKinbo endpoint directly from the Vercel server.
-      // This removes the unnecessary Render gateway and its separate shared-secret dependency.
-      const apiKey = process.env.GAMESKINBO_API_KEY;
-      if (!apiKey) {
+      // Keep the provider key on Render. Vercel authenticates to the private data gateway.
+      const gatewayBase = process.env.DROPZONE_DATA_API_URL;
+      const gatewayToken = process.env.DROPZONE_GATEWAY_TOKEN;
+      if (!gatewayBase || !gatewayToken) {
         return json({
-          error: "GamesKinbo API key is not configured.",
-          message: "Add GAMESKINBO_API_KEY to the Vercel project environment variables, then redeploy.",
+          error: "DropZone data API is not configured.",
+          message: "Configure DROPZONE_DATA_API_URL and DROPZONE_GATEWAY_TOKEN in Vercel.",
         }, 503);
       }
 
-      const base = (process.env.GAMESKINBO_API_BASE_URL ?? "https://api.gameskinbo.com").replace(/\\/$/, "");
-      const playerUrl = new URL(base + "/ff-info/get");
-      playerUrl.searchParams.set("uid", uid.data);
-      playerUrl.searchParams.set("region", region.data);
-
-      const payload = await getJson(playerUrl, {
-        "x-api-key": apiKey,
-        "User-Agent": "DropZone/1.0",
+      const gatewayUrl = new URL("/v1/player/" + encodeURIComponent(uid.data), gatewayBase);
+      gatewayUrl.searchParams.set("region", region.data);
+      const gatewayPayload = await getJson(gatewayUrl, {
+        Authorization: "Bearer " + gatewayToken,
       }) as Record<string, unknown>;
 
+      const payload = gatewayPayload.profile as Record<string, unknown> | undefined;
+      if (!payload) throw new Error("Render data API returned no player profile.");
       const account = payload.AccountInfo as Record<string, unknown> | undefined;
       const profileData = payload.AccountProfileInfo as Record<string, unknown> | undefined;
       if (!account || !profileData) {
-        throw new Error("GamesKinbo returned an unexpected response. Expected AccountInfo and AccountProfileInfo.");
+        throw new Error("Render data API returned an unexpected GamesKinbo profile shape.");
       }
 
       const equipped = (payload.EquippedItemsInfo ?? {}) as Record<string, unknown>;
@@ -143,7 +141,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       };
       br = null;
       cs = null;
-      warning = "Live GamesKinbo profile and BR/CS rank data. Career match totals and match history are not supplied by this provider.";
+      warning = "Live profile and BR/CS rank data from GamesKinbo via Render. Career match totals and match history are not supplied by this provider.";
     } else if (provider === "nftoken") {
       const base = (process.env.FF_NFTOKEN_BASE_URL ?? "https://api2.nftoken.info").replace(/\/$/, "");
       const infoUrl = new URL(base + "/get");
