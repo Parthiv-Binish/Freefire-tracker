@@ -60,3 +60,13 @@ Set `DROPZONE_GATEWAY_TOKEN` in both Vercel and Render. Set `DROPZONE_ADMIN_TOKE
 ## Hosting note
 
 Vercel Hobby is intended for personal, non-commercial use. If DropZone becomes a commercial service, review Vercel's current plan terms and select hosting that permits the intended use.
+
+## Rank icon proxy
+
+The Next.js route `/api/rank-icon/[tier]` accepts only the documented tier slugs (bronze, silver, gold, platinum, diamond, heroic, elite-heroic, master, elite-master and grandmaster). It requests `<tier-slug>.png` from the configured HTTPS image directory and forwards `RANK_ICON_API_KEY` as a server-side Bearer token. It does not guess Free Fire internal asset IDs or expose the key to the browser.
+
+Set these optional variables in Vercel:
+- `RANK_ICON_API_BASE_URL`: HTTPS base directory containing the tier PNG files.
+- `RANK_ICON_API_KEY`: optional Bearer token required by that image host.
+
+The configured provider must support that exact URL and authentication contract. If it is absent or returns an unsupported image, the frontend falls back to its built-in SVG rank badge. Do not configure a third-party provider until its image paths and key scheme are verified.
