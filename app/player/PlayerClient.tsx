@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, RefreshCw, ShieldAlert, Swords, UserRound, Activity } from "lucide-react";
@@ -43,7 +44,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
   const brDuo = (br?.duostats ?? br?.duoStats ?? br?.brCareer_duo) as Record<string, unknown> | undefined;
   const brSquad = (br?.quadstats ?? br?.squadStats ?? br?.brCareer_squad) as Record<string, unknown> | undefined;
   return <section className="lookup-page section-wrap">
-    <a className="back-link" href="/"><ArrowLeft size={15} /> BACK TO DROPZONE</a>
+    <Link className="back-link" href="/"><ArrowLeft size={15} /> BACK TO DROPZONE</Link>
     <div className="lookup-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PLAYER INTELLIGENCE / {region}</div><h1>PLAYER<br /><span>PROFILE.</span></h1></div><div className="lookup-uid"><span>PLAYER UID</span><strong>{uid || "—"}</strong></div></div>
     {loading ? <div className="state-panel"><div className="loader-ring" /><h2>Retrieving player data</h2><p>Checking the configured provider and DropZone records.</p></div> :
     data?.error ? <div className="state-panel error-state"><ShieldAlert size={30} /><h2>Player data unavailable</h2><p>{data.error}</p><small>{data.message}</small><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> TRY AGAIN</button></div> :
@@ -61,7 +62,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
           </div> : <p className="missing-data">This mode is not present in the provider response.</p>}
         </section>)}
       <div className="data-disclaimer">Statistics are shown only when returned by the configured source. A dash means the provider did not supply that field; it does not mean zero.</div>
-      <div className="profile-actions"><a href="/" className="outline-button"><ArrowLeft size={15} /> NEW SEARCH</a><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> REFRESH</button></div>
+      <div className="profile-actions"><Link href="/" className="outline-button"><ArrowLeft size={15} /> NEW SEARCH</a><button className="outline-button" onClick={() => void load()}><RefreshCw size={15} /> REFRESH</button></div>
     </>}
     <div className="lookup-note">DropZone is an independent community project and is not affiliated with Garena.</div>
   </section>;
