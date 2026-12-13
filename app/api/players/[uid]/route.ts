@@ -64,7 +64,12 @@ export async function GET(request: NextRequest, context: { params: Promise<{ uid
       const infoUrl = new URL(base + "/get");
       infoUrl.searchParams.set("uid", uid.data);
       infoUrl.searchParams.set("region", region.data);
-      let payload = await getJson(infoUrl) as Record<string, unknown>;
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = await getJson(infoUrl) as Record<string, unknown>;
+      } catch {
+        // Try the provider's auto-region endpoint if the region-specific route is unavailable.
+      }
       let account = (payload.AccountInfo ?? payload.accountInfo) as Record<string, unknown> | undefined;
       if (!account) {
         const fallbackUrl = new URL(base + "/player-info");
