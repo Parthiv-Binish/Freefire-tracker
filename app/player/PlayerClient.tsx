@@ -128,7 +128,7 @@ export default function PlayerClient({ uid, region }: { uid: string; region: str
       </header>
 
       <div className="tracker-data-line"><span><i /> LIVE PROVIDER DATA</span><span>{data.provider ?? "Community API"}</span><span>{data.stale ? "STALE CACHE" : data.cached ? "CACHED" : "LATEST RESPONSE"}</span><span>UPDATED {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN") : "TIME UNKNOWN"}</span></div>
-      {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}
+      {data.warning ? <div className="tracker-warning">{data.warning}</div> : null}{data.provider === "nftoken" ? <div className="tracker-warning">Limited no-key profile source. Career statistics and ranked history require a verified stats API connection.</div> : null}
 
       {assetIds.length > 0 ? <section className="tracker-equipment"><div className="tracker-section-head"><div><Crosshair size={17} /><h3>PLAYER LOADOUT <span>/ EQUIPPED ITEMS</span></h3></div><span>PROVIDER ASSETS</span></div><div className="tracker-equipment-grid">{assetIds.slice(0, 6).map((item, index) => <div className="tracker-equipment-item" key={String(item) + index}><img src={"https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/" + String(item) + ".png"} alt={"Free Fire equipped item " + (index + 1)} loading="lazy" onError={(event) => { if (event.currentTarget.dataset.fallback !== "1") { event.currentTarget.dataset.fallback = "1"; event.currentTarget.src = "/api/assets/" + String(item); } else { event.currentTarget.parentElement?.classList.add("asset-unavailable"); event.currentTarget.style.display = "none"; } }} /><span>ITEM {index + 1}</span></div>)}</div></section> : null}
 
