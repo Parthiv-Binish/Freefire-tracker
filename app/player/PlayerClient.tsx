@@ -35,6 +35,28 @@ function fmt(value: unknown): string {
 function pct(value: number | undefined): string {
   return value === undefined ? "—" : value.toFixed(1) + "%";
 }
+function brRankName(points: number | undefined): string | undefined {
+  if (points === undefined) return undefined;
+  if (points >= 6001) return "Master";
+  if (points >= 3201) return "Heroic";
+  if (points >= 2301) return "Diamond";
+  if (points >= 1801) return "Platinum";
+  if (points >= 1301) return "Gold";
+  if (points >= 1001) return "Silver";
+  if (points >= 700) return "Bronze";
+  return undefined;
+}
+function csRankName(stars: number | undefined): string | undefined {
+  if (stars === undefined) return undefined;
+  if (stars >= 157) return "Grandmaster";
+  if (stars >= 132) return "Master";
+  if (stars >= 107) return "Elite Heroic";
+  if (stars >= 82) return "Heroic";
+  if (stars >= 37) return "Diamond";
+  if (stars >= 17) return "Platinum";
+  if (stars >= 1) return "Gold";
+  return "Silver III";
+}
 function StatCard({ label, value, detail, icon: Icon }: { label: string; value: string; detail?: string; icon: typeof Target }) {
   return <article className="tracker-stat"><div className="tracker-stat-top"><span>{label}</span><Icon size={15} /></div><strong>{value}</strong>{detail ? <small>{detail}</small> : null}</article>;
 }
